@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private farmer profile and preferences isolated strictly to the authenticated owner (and admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 20, "pattern": "^(\\+?[0-9\\s\\-]{7,18})?$" },
+        "state": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "acres": { "type": "number" },
+        "planTier": { "type": "string", "enum": ["Free Starter", "Smart Farmer Pro", "FPO Enterprise"] },
+        "authProvider": { "type": "string", "enum": ["google.com", "phone"] },
+        "vaultPinHash": { "type": "string", "minLength": 0, "maxLength": 64, "pattern": "^([a-f0-9]{64})?$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "phone", "state", "acres", "planTier", "authProvider", "vaultPinHash", "createdAt", "updatedAt"]
+    },
+    "FarmPlan": {
+      "title": "Farm Plan",
+      "description": "Saved crop or agri-business profit projection owned by a specific farmer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "state": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "acres": { "type": "number" },
+        "soil": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "water": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "budget": { "type": "number" },
+        "cropId": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cropName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "investment": { "type": "number" },
+        "expenses": { "type": "number" },
+        "revenue": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "roi": { "type": "number" },
+        "risk": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "status": { "type": "string", "enum": ["Planned", "Active", "Harvested"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "farmName", "state", "acres", "soil", "water", "budget", "cropId", "cropName", "investment", "expenses", "revenue", "netProfit", "roi", "risk", "status", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Demo booking or consultation request scoped to the authenticated farmer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["Demo Booking", "Contact Message"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20, "pattern": "^\\+?[0-9\\s\\-]{7,18}$" },
+        "location": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["New", "Scheduled", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "name", "phone", "location", "details", "status", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Append-only security and action audit log scoped to the owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Z0-9_]+$" },
+        "severity": { "type": "string", "enum": ["Info", "Warning", "Blocked"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "eventType", "severity", "details", "createdAt"]
+    },
+    "CatalogItem": {
+      "title": "Catalog Item",
+      "description": "Admin-managed crop or agri-business profit model used by the live simulator.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "enum": ["crop", "venture"] },
+        "soils": { "type": "array" },
+        "waters": { "type": "array" },
+        "states": { "type": "array" },
+        "baseInvestmentPerUnit": { "type": "number" },
+        "baseExpensePerUnit": { "type": "number" },
+        "baseRevenuePerUnit": { "type": "number" },
+        "risk": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "sustainability": { "type": "number" },
+        "payback": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "waterNeed": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "highlight": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "soils", "waters", "states", "baseInvestmentPerUnit", "baseExpensePerUnit", "baseRevenuePerUnit", "risk", "sustainability", "payback", "waterNeed", "highlight", "active", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "App Settings",
+      "description": "Admin-managed global site announcement and support contact details.",
+      "type": "object",
+      "properties": {
+        "brandTagline": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "announcement": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "supportEmail": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "contactPhone": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "whatsappNumber": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "defaultState": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandTagline", "announcement", "supportEmail", "contactPhone", "whatsappNumber", "defaultState", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private farmer profile document storing PII strictly accessible to owner and verified admin."
+    },
+    "/users/{userId}/farm_plans/{planId}": {
+      "schema": { "$ref": "#/entities/FarmPlan" },
+      "description": "Farmer's saved crop and agri-business profit projections."
+    },
+    "/users/{userId}/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Farmer's demo bookings and consultation requests."
+    },
+    "/users/{userId}/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only audit logs for the authenticated farmer's workspace."
+    },
+    "/catalog/{cropId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Editable crop and agri-venture profit models managed from the Admin Panel."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global site announcement and support contact configuration managed from the Admin Panel."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Read-only admin registry checked by security rules."
+    }
+  }
+}

@@ -1,4 +1,7 @@
 {
   "name": "AgriProfit AI",
-  "description": "Smart farming frontend and persistent browser database (IndexedDB) for Indian farmers. Forecast profits in INR, save farm plans, manage farmer profiles, and track leads."
+  "description": "Smart farming profit simulator, Firebase cloud database, editable Admin Panel, worldwide agriculture sources, and Ask AI assistant for farmers.",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
