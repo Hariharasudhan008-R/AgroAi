@@ -15,7 +15,7 @@ export function HeroLanding({
   onStartPlanning,
   onOpenAuth,
   signedIn,
-  tagline = 'AgriProfit AI · Release 1.0.0.0 · Cloud edition',
+  tagline = 'AgriProfit AI · Release 1.1.0 · Cloud edition',
   announcement,
   catalogCount = 14,
 }: HeroLandingProps) {
