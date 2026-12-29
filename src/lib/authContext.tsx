@@ -3,10 +3,12 @@ import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
   onAuthStateChanged,
+  PhoneAuthProvider,
   reauthenticateWithCredential,
   RecaptchaVerifier,
   sendEmailVerification,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
@@ -16,6 +18,18 @@ import {
   type ConfirmationResult,
   type User,
 } from 'firebase/auth';
+
+declare global {
+  interface Window {
+    recaptchaVerifier?: RecaptchaVerifier;
+    recaptchaWidgetId?: number;
+    confirmationResult?: ConfirmationResult;
+    grecaptcha?: {
+      reset: (widgetId?: number) => void;
+      getResponse: (widgetId?: number) => string;
+    };
+  }
+}
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import {
   auth,
@@ -166,6 +180,14 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const confirmationRef = useRef<ConfirmationResult | null>(null);
 
   const clearRecaptcha = useCallback(() => {
+    if (window.recaptchaWidgetId !== undefined && window.grecaptcha?.reset) {
+      try {
+        window.grecaptcha.reset(window.recaptchaWidgetId);
+      } catch {
+        // Ignore reset errors if widget already disposed
+      }
+      window.recaptchaWidgetId = undefined;
+    }
     if (recaptchaRef.current) {
       try {
         recaptchaRef.current.clear();
@@ -174,6 +196,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
       recaptchaRef.current = null;
     }
+    window.recaptchaVerifier = undefined;
     if (recaptchaHostIdRef.current) {
       const host = document.getElementById(recaptchaHostIdRef.current);
       if (host) {
@@ -362,14 +385,45 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
 
       const verifier = new RecaptchaVerifier(auth, mountNode, {
         size: 'invisible',
+        callback: () => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber
+        },
+        'expired-callback': () => {
+          if (window.recaptchaWidgetId !== undefined && window.grecaptcha?.reset) {
+            try {
+              window.grecaptcha.reset(window.recaptchaWidgetId);
+            } catch {
+              // Ignore reset errors
+            }
+          } else {
+            void verifier
+              .render()
+              .then((widgetId) => {
+                window.recaptchaWidgetId = widgetId;
+                window.grecaptcha?.reset(widgetId);
+              })
+              .catch(() => undefined);
+          }
+        },
       });
       recaptchaRef.current = verifier;
+      window.recaptchaVerifier = verifier;
 
       try {
+        const widgetId = await verifier.render();
+        window.recaptchaWidgetId = widgetId;
         const result = await signInWithPhoneNumber(auth, e164, verifier);
         confirmationRef.current = result;
+        window.confirmationResult = result;
         setOtpSent(true);
       } catch (err) {
+        if (window.recaptchaWidgetId !== undefined && window.grecaptcha?.reset) {
+          try {
+            window.grecaptcha.reset(window.recaptchaWidgetId);
+          } catch {
+            // Ignore reset errors
+          }
+        }
         clearRecaptcha();
         throw err;
       }
@@ -383,15 +437,30 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       if (trimmed.length !== 6) {
         throw new Error('Enter the 6-digit OTP sent to your phone.');
       }
-      if (!confirmationRef.current) {
+      const activeConfirmation = confirmationRef.current ?? window.confirmationResult;
+      if (!activeConfirmation) {
         throw new Error('Request an OTP first before verifying.');
       }
-      const cred = await confirmationRef.current.confirm(trimmed);
-      if (cred.user) {
-        await logActivity(cred.user.uid, 'AUTH_PHONE_LOGIN', 'Info', 'Signed in with Phone OTP.');
+      let userCred;
+      try {
+        userCred = await activeConfirmation.confirm(trimmed);
+      } catch (confirmErr) {
+        if (activeConfirmation.verificationId) {
+          const phoneCredential = PhoneAuthProvider.credential(
+            activeConfirmation.verificationId,
+            trimmed,
+          );
+          userCred = await signInWithCredential(auth, phoneCredential);
+        } else {
+          throw confirmErr;
+        }
+      }
+      if (userCred.user) {
+        await logActivity(userCred.user.uid, 'AUTH_PHONE_LOGIN', 'Info', 'Signed in with Phone OTP.');
       }
       clearRecaptcha();
       confirmationRef.current = null;
+      window.confirmationResult = undefined;
       setOtpSent(false);
       setAuthModalOpen(false);
     },
