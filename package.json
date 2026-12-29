@@ -1,10 +1,10 @@
 {
   "name": "agriprofit-ai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "private": true,
   "type": "module",
-  "description": "AgriProfit AI v1.0.0.0 — Smart Farming Profit Simulator & Secure Firebase Platform",
+  "description": "AgriProfit AI (AGRO AI) v1.1.0 — Smart Farming Profit Simulator & Secure Firebase Platform",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
