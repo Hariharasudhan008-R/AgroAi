@@ -522,6 +522,13 @@ export function AskAIWidget({
               : 'Chat history is too long. Please tap the Reset icon above and try again.',
           );
         }
+        if (res.status === 404) {
+          throw new Error(
+            reqLang === 'ta'
+              ? 'Ask AI backend (/api/ask-ai) இன்னும் deploy ஆகவில்லை. Netlify-இல் GitHub main branch-இலிருந்து redeploy செய்யவும்.'
+              : 'Ask AI backend (/api/ask-ai) is not deployed yet (404). Redeploy Netlify from GitHub main branch to activate netlify/functions/api.',
+          );
+        }
         throw new Error(data.error || `Unable to get a reply right now (${res.status}).`);
       }
 
