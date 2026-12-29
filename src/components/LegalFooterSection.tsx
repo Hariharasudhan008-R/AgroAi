@@ -54,8 +54,35 @@ const TERMS_SECTIONS: { title: string; body: string }[] = [
   },
 ];
 
+const SECURITY_CONTROLS: { title: string; body: string }[] = [
+  {
+    title: '1. Owner-Isolated Cloud Database',
+    body: 'Every farm plan, inquiry, and activity log is isolated under /users/{uid} with strict Firestore Security Rules. Cross-user reads, writes, and PII listing are blocked by default.',
+  },
+  {
+    title: '2. Verified Identity & SHA-256 Vault PIN',
+    body: 'Writes require verified Google Sign-In or Phone OTP authentication. Farm Vault PIN locks are stored strictly as 64-character SHA-256 hex hashes — never plaintext.',
+  },
+  {
+    title: '3. Immutable Records & Anti-Tampering',
+    body: 'ownerId, createdAt, and subscription planTier cannot be forged or self-upgraded. Server timestamps (request.time) are enforced, activity logs are append-only, and harvested plans lock against edits.',
+  },
+  {
+    title: '4. Transport & Browser Security Headers',
+    body: 'Deployed with HTTPS/HSTS preload, X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), Referrer-Policy, Permissions-Policy, and Cross-Origin-Opener-Policy isolation.',
+  },
+  {
+    title: '5. Server-Side AI Key Protection',
+    body: 'GEMINI_API_KEY is kept strictly server-side behind /api/ask-ai and is never exposed in client-side browser bundles.',
+  },
+  {
+    title: '6. Responsible Vulnerability Disclosure',
+    body: 'Found a security issue? Report it privately via GitHub Security Advisories at https://github.com/Hariharasudhan008-R/AgroAi/security/advisories (do not post exploit details in public issues).',
+  },
+];
+
 export function LegalFooterSection() {
-  const [openModal, setOpenModal] = useState<'mit' | 'terms' | null>(null);
+  const [openModal, setOpenModal] = useState<'mit' | 'terms' | 'security' | null>(null);
 
   return (
     <>
@@ -79,11 +106,11 @@ export function LegalFooterSection() {
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-800 dark:bg-[#34D399]/15 dark:text-[#34D399]">
             <Scale className="h-3.5 w-3.5" />
-            MIT License · 2026
+            v1.1.0 · MIT License · 2026
           </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* MIT License Card */}
           <div className="glass-sub flex flex-col justify-between gap-3 rounded-xl p-4">
             <div className="space-y-1.5">
@@ -125,6 +152,27 @@ export function LegalFooterSection() {
               Read Terms &amp; Conditions
             </button>
           </div>
+
+          {/* Security Policy Card */}
+          <div className="glass-sub flex flex-col justify-between gap-3 rounded-xl p-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#10241B] dark:text-white">
+                <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-[#34D399]" />
+                Security Policy (v1.1.0)
+              </div>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                HSTS/TLS, browser security headers, SHA-256 Vault PIN hashing, strict owner-isolated Firestore rules, and private vulnerability reporting via GitHub Security Advisories.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpenModal('security')}
+              className="glass-sub glass-sheen inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-700/25 px-3.5 py-2 text-xs font-semibold text-[#10241B] transition hover:bg-white/70 dark:border-white/15 dark:text-white dark:hover:bg-white/10"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#34D399]" />
+              View Security Controls
+            </button>
+          </div>
         </div>
       </section>
 
@@ -144,11 +192,17 @@ export function LegalFooterSection() {
               <div className="flex items-center gap-2">
                 {openModal === 'mit' ? (
                   <Scale className="h-5 w-5 text-emerald-700 dark:text-[#34D399]" />
+                ) : openModal === 'security' ? (
+                  <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-[#34D399]" />
                 ) : (
                   <FileText className="h-5 w-5 text-emerald-700 dark:text-[#34D399]" />
                 )}
                 <h3 className="font-display text-lg font-bold text-[#10241B] dark:text-white">
-                  {openModal === 'mit' ? 'MIT License' : 'Terms & Conditions'}
+                  {openModal === 'mit'
+                    ? 'MIT License'
+                    : openModal === 'security'
+                      ? 'Security Policy & Active Controls (v1.1.0)'
+                      : 'Terms & Conditions'}
                 </h3>
               </div>
               <button
@@ -166,6 +220,31 @@ export function LegalFooterSection() {
                 <pre className="whitespace-pre-wrap rounded-xl bg-slate-900/5 p-4 font-mono text-xs leading-relaxed text-[#10241B] dark:bg-white/5 dark:text-slate-200">
                   {MIT_LICENSE_TEXT}
                 </pre>
+              ) : openModal === 'security' ? (
+                <div className="space-y-4">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    AgriProfit AI (AGRO AI) · Release v1.1.0 · Defense-in-Depth Security Summary
+                  </p>
+                  {SECURITY_CONTROLS.map((sec) => (
+                    <div key={sec.title} className="space-y-1">
+                      <h4 className="font-display text-sm font-bold text-[#10241B] dark:text-white">
+                        {sec.title}
+                      </h4>
+                      <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                  <a
+                    href="https://github.com/Hariharasudhan008-R/AgroAi/security/advisories"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 dark:bg-[#34D399] dark:text-[#060E0B]"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Report a Vulnerability (GitHub Advisories)
+                  </a>
+                </div>
               ) : (
                 <div className="space-y-4">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
