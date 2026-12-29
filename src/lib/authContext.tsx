@@ -268,6 +268,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       setAuthModalTab(initialTab);
       setOtpSent(false);
       confirmationRef.current = null;
+      window.confirmationResult = undefined;
       setAuthModalOpen(true);
     },
     [],
@@ -277,12 +278,14 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     setAuthModalOpen(false);
     setOtpSent(false);
     confirmationRef.current = null;
+    window.confirmationResult = undefined;
     clearRecaptcha();
   }, [clearRecaptcha]);
 
   const resetPhoneFlow = useCallback(() => {
     setOtpSent(false);
     confirmationRef.current = null;
+    window.confirmationResult = undefined;
     clearRecaptcha();
   }, [clearRecaptcha]);
 
@@ -389,20 +392,13 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
           // reCAPTCHA solved, allow signInWithPhoneNumber
         },
         'expired-callback': () => {
+          if (recaptchaRef.current !== verifier) return;
           if (window.recaptchaWidgetId !== undefined && window.grecaptcha?.reset) {
             try {
               window.grecaptcha.reset(window.recaptchaWidgetId);
             } catch {
               // Ignore reset errors
             }
-          } else {
-            void verifier
-              .render()
-              .then((widgetId) => {
-                window.recaptchaWidgetId = widgetId;
-                window.grecaptcha?.reset(widgetId);
-              })
-              .catch(() => undefined);
           }
         },
       });
@@ -468,6 +464,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOutUser = useCallback(async () => {
+    confirmationRef.current = null;
+    window.confirmationResult = undefined;
+    setOtpSent(false);
     clearRecaptcha();
     await signOut(auth);
   }, [clearRecaptcha]);
