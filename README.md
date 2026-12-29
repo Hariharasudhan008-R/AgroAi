@@ -29,8 +29,7 @@ npm run lint
 ```
 
 ## Firebase Setup Notes
-1. **Phone OTP Login**: Enable the **Phone** provider in Firebase Console → Authentication → Sign-in method, and add your deployed domain (e.g. your Netlify URL) under **Authorized domains**.
-2. **Firestore Security Rules**: Review and harden `firestore.rules` before sharing widely.
+1. **Firestore Security Rules**: Review and harden `firestore.rules` before sharing widely.
 
 ## GitHub Release (v1.0.0.0) & Netlify Deploy
 1. Sync this repository to GitHub and tag release **`v1.0.0.0`**.
