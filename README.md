@@ -16,6 +16,7 @@
 - [AGRO AI Web App — Full Details (PDF)](./public/assets/aistudio/AGRO_AI_Web_App_Details_16858dfb.pdf)
 - [Security Policy (`SECURITY.md`)](./SECURITY.md)
 - [Security Specification (`security_spec.md`)](./security_spec.md)
+- [Declaration (`declaration.md`)](./declaration.md)
 - [Changelog (`CHANGELOG.md`)](./CHANGELOG.md)
 
 ## Key Features
