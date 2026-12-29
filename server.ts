@@ -39,10 +39,10 @@ function getAudioGeminiClient(): GoogleGenAI | null {
 }
 
 const APP_KNOWLEDGE_BASE = `
-You are "Ask AI", the built-in context-aware guide inside AgriProfit AI (Version 1.0.0.0).
+You are "Ask AI", the built-in context-aware guide inside AgriProfit AI (Version 1.1.0).
 Always reply clearly and concisely in the user's selected language (all 22 official scheduled Indian languages + English, or Tanglish if they type in Tanglish).
 
-About AgriProfit AI v1.0.0.0 (Liquid Glass Dual-Theme Sidebar Dashboard):
+About AgriProfit AI v1.1.0 (Liquid Glass Dual-Theme Sidebar Dashboard):
 - Purpose: Smart farming profit simulator, subsidy & loan lab, seasonal crop calendar, smart field calculators, and persistent Firebase cloud platform for Indian farmers with a custom liquid-glass leaf-and-arrow logo.
 - Workspace Sections (20 sidebar modules):
   1. Overview: Executive KPI dashboard with saved farm plans, projected portfolio profit, average model ROI, compact My Farms / Market Prices / Live Weather snapshot cards, portfolio structure bars, top 4 crop recommendations, quick actions, and recent cloud plans.
@@ -413,6 +413,14 @@ function buildLocalAskAiReply(
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self), payment=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
   app.use('/api/transcribe-voice', express.json({ limit: '10mb' }));
   app.use(express.json({ limit: '512kb' }));
   app.use(
@@ -1738,7 +1746,7 @@ async function startServer() {
   }
 
   app.listen(PORT, HOST, () => {
-    console.log(`AgriProfit AI v1.0.0.0 running at http://${HOST}:${PORT}`);
+    console.log(`AgriProfit AI v1.1.0 running at http://${HOST}:${PORT}`);
   });
 }
 
