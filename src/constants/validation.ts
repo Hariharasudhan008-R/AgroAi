@@ -58,6 +58,12 @@ export function sanitizeEventType(value: string): string {
 export function normalizePhoneForAuth(raw: string): string {
   const digitsAndPlus = raw.replace(/[^\d+]/g, '');
   if (digitsAndPlus.startsWith('+')) return digitsAndPlus;
+  if (digitsAndPlus.length === 11 && digitsAndPlus.startsWith('0')) {
+    return `+91${digitsAndPlus.slice(1)}`;
+  }
+  if (digitsAndPlus.length === 12 && digitsAndPlus.startsWith('91')) {
+    return `+${digitsAndPlus}`;
+  }
   if (digitsAndPlus.length === 10) return `+91${digitsAndPlus}`;
   return `+${digitsAndPlus}`;
 }
