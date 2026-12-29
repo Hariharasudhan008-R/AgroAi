@@ -206,6 +206,8 @@ export function AuthModal() {
   function handleClose() {
     setForgotMode(false);
     setSignedUpVerifyPending(false);
+    setOtpCode('');
+    setResendCooldown(0);
     resetFeedback();
     closeAuthModal();
   }
