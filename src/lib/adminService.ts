@@ -32,7 +32,7 @@ import { isSafeMediaUrl } from './mediaUtils';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   id: 'global',
-  brandTagline: 'AgriProfit AI · Release 1.0.0.0 · Cloud edition',
+  brandTagline: 'AgriProfit AI · Release 1.1.0 · Cloud edition',
   announcement: '',
   supportEmail: 'yours@gmail.com',
   contactPhone: '0000000000',
