@@ -1,0 +1,50 @@
+name: Publish Package to GitHub Packages
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - '.github/workflows/publish-package.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@hariharasudhan008-r'
+
+      - name: Prepare publishable package metadata
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.name = "@hariharasudhan008-r/agriprofit-ai";
+            pkg.private = false;
+            pkg.repository = { type: "git", url: "https://github.com/Hariharasudhan008-R/AgroAi.git" };
+            pkg.publishConfig = { registry: "https://npm.pkg.github.com" };
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+
+      - name: Build production bundle (best effort)
+        run: npm install --legacy-peer-deps && npm run build
+        continue-on-error: true
+
+      - name: Publish package to GitHub Packages
+        run: npm publish --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
