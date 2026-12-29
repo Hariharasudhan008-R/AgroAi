@@ -12,6 +12,7 @@ import {
   Lock,
   MapPin,
   Rocket,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Wrench,
@@ -182,9 +183,18 @@ export function OverviewDashboard({
                 referrerPolicy="no-referrer"
                 className="h-11 w-11 rounded-2xl border border-emerald-200/45 object-cover shadow-lg"
               />
-              <p className="font-mono text-xs font-semibold tracking-wide text-lime-200">
-                {appSettings.brandTagline || 'AgriProfit AI · Release 1.0.0.0 · Cloud edition'}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-xs font-semibold tracking-wide text-lime-200">
+                  {(appSettings.brandTagline || 'AgriProfit AI · Release 1.1.0 · Cloud edition').replace(
+                    /1\.0\.0\.0/g,
+                    '1.1.0',
+                  )}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-950/65 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-200 backdrop-blur-sm">
+                  <ShieldCheck className="h-3 w-3 text-emerald-300" />
+                  Secured · v1.1.0
+                </span>
+              </div>
             </div>
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-lime-200/40 bg-emerald-950/55 px-3.5 py-1.5 text-xs font-semibold text-lime-200 shadow-sm backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-lime-300" />
