@@ -90,6 +90,22 @@ export async function logActivity(
   }
 }
 
+function toMillis(val: unknown): number {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  if (typeof val === 'string') return Date.parse(val) || 0;
+  if (typeof val === 'object') {
+    const rec = val as { toMillis?: () => number; seconds?: number };
+    if (typeof rec.toMillis === 'function') return rec.toMillis();
+    if (typeof rec.seconds === 'number') return rec.seconds * 1000;
+  }
+  return 0;
+}
+
+function sortByCreatedAtDesc<T extends { createdAt?: unknown }>(items: T[]): T[] {
+  return [...items].sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+}
+
 export async function fetchUserFarmPlans(uid: string): Promise<FarmPlanRecord[]> {
   const path = `users/${uid}/farm_plans`;
   try {
@@ -104,8 +120,23 @@ export async function fetchUserFarmPlans(uid: string): Promise<FarmPlanRecord[]>
       id: d.id,
       ...(d.data() as Omit<FarmPlanRecord, 'id'>),
     }));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+  } catch (primaryError) {
+    const msg = primaryError instanceof Error ? primaryError.message.toLowerCase() : '';
+    if (msg.includes('index') || msg.includes('failed-precondition')) {
+      try {
+        const fallbackQ = query(plansCollection(uid), where('ownerId', '==', uid), limit(50));
+        const snap = await getDocs(fallbackQ);
+        return sortByCreatedAtDesc(
+          snap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<FarmPlanRecord, 'id'>),
+          })),
+        );
+      } catch (fallbackError) {
+        handleFirestoreError(fallbackError, OperationType.LIST, path);
+      }
+    }
+    handleFirestoreError(primaryError, OperationType.LIST, path);
   }
 }
 
@@ -115,7 +146,7 @@ export async function createFarmPlan(uid: string, input: NewFarmPlanInput): Prom
     const payload = {
       ownerId: uid,
       farmName: sanitizeText(input.farmName, FIELD_LIMITS.farmName.max, 'My Farm Plot'),
-      state: sanitizeText(input.state, FIELD_LIMITS.state.max, 'Tamil Nadu'),
+      state: sanitizeText(input.state, FIELD_LIMITS.state.max, 'Maharashtra'),
       acres: clampNumber(input.acres, 0.5, 100, 2),
       soil: sanitizeText(input.soil, FIELD_LIMITS.soil.max, 'Loamy Soil'),
       water: sanitizeText(input.water, FIELD_LIMITS.water.max, 'Irrigated / Borewell'),
@@ -157,7 +188,7 @@ export async function updateFarmPlan(
       cleanUpdates.farmName = sanitizeText(updates.farmName, FIELD_LIMITS.farmName.max, 'My Farm Plot');
     }
     if (updates.state !== undefined) {
-      cleanUpdates.state = sanitizeText(updates.state, FIELD_LIMITS.state.max, 'Tamil Nadu');
+      cleanUpdates.state = sanitizeText(updates.state, FIELD_LIMITS.state.max, 'Maharashtra');
     }
     if (updates.acres !== undefined) {
       cleanUpdates.acres = clampNumber(updates.acres, 0.5, 100, 2);
@@ -222,8 +253,23 @@ export async function fetchUserInquiries(uid: string): Promise<InquiryRecord[]> 
       id: d.id,
       ...(d.data() as Omit<InquiryRecord, 'id'>),
     }));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+  } catch (primaryError) {
+    const msg = primaryError instanceof Error ? primaryError.message.toLowerCase() : '';
+    if (msg.includes('index') || msg.includes('failed-precondition')) {
+      try {
+        const fallbackQ = query(inquiriesCollection(uid), where('ownerId', '==', uid), limit(50));
+        const snap = await getDocs(fallbackQ);
+        return sortByCreatedAtDesc(
+          snap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<InquiryRecord, 'id'>),
+          })),
+        );
+      } catch (fallbackError) {
+        handleFirestoreError(fallbackError, OperationType.LIST, path);
+      }
+    }
+    handleFirestoreError(primaryError, OperationType.LIST, path);
   }
 }
 
@@ -239,7 +285,7 @@ export async function createInquiry(uid: string, input: NewInquiryInput): Promis
       type: input.type,
       name: sanitizeText(input.name, FIELD_LIMITS.inquiryName.max, 'Farmer'),
       phone: cleanPhone,
-      location: sanitizeText(input.location, FIELD_LIMITS.location.max, 'Tamil Nadu'),
+      location: sanitizeText(input.location, FIELD_LIMITS.location.max, 'All India'),
       details: sanitizeText(input.details, FIELD_LIMITS.details.max, 'Consultation requested'),
       status: (input.status === 'Scheduled' ? 'Scheduled' : 'New') as InquiryStatus,
       createdAt: serverTimestamp(),
@@ -292,8 +338,23 @@ export async function fetchUserActivityLogs(uid: string): Promise<ActivityLogRec
       id: d.id,
       ...(d.data() as Omit<ActivityLogRecord, 'id'>),
     }));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
+  } catch (primaryError) {
+    const msg = primaryError instanceof Error ? primaryError.message.toLowerCase() : '';
+    if (msg.includes('index') || msg.includes('failed-precondition')) {
+      try {
+        const fallbackQ = query(logsCollection(uid), where('ownerId', '==', uid), limit(50));
+        const snap = await getDocs(fallbackQ);
+        return sortByCreatedAtDesc(
+          snap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ActivityLogRecord, 'id'>),
+          })),
+        );
+      } catch (fallbackError) {
+        handleFirestoreError(fallbackError, OperationType.LIST, path);
+      }
+    }
+    handleFirestoreError(primaryError, OperationType.LIST, path);
   }
 }
 

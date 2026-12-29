@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Download, FileJson, Lock, Plus, Search, Trash2, Edit3, X } from 'lucide-react';
-import { formatINR, INDIAN_STATES, SOIL_TYPES, WATER_SOURCES } from '../data/agriOptions';
+import { Download, Edit3, FileJson, Lock, Plus, Search, Trash2, X } from 'lucide-react';
 import { isValidTimestampDisplay } from '../constants/validation';
+import { formatINR, INDIAN_STATES, SOIL_TYPES, WATER_SOURCES } from '../data/agriOptions';
+import { useI18n } from '../lib/i18n';
 import type {
   ActivityLogRecord,
   FarmPlanRecord,
@@ -10,6 +11,7 @@ import type {
   PlanStatus,
   RiskLevel,
 } from '../types';
+import { LiquidSelect } from './LiquidSelect';
 
 type DbTab = 'farm_plans' | 'inquiries' | 'activity_logs';
 
@@ -70,11 +72,16 @@ export function DatabaseView({
   onDeleteInquiry,
   onClearTable,
 }: DatabaseViewProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<DbTab>('farm_plans');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [editingPlan, setEditingPlan] = useState<FarmPlanRecord | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<{ kind: 'plan' | 'inquiry'; id: string; label: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: 'plan' | 'inquiry';
+    id: string;
+    label: string;
+  } | null>(null);
   const [clearConfirm, setClearConfirm] = useState(false);
 
   const totalProfit = useMemo(
@@ -112,46 +119,72 @@ export function DatabaseView({
   function handleExportJSON() {
     downloadFile(
       'agriprofit-cloud-backup.json',
-      JSON.stringify({ exportedAt: new Date().toISOString(), farmPlans, inquiries, activityLogs }, null, 2),
+      JSON.stringify(
+        { exportedAt: new Date().toISOString(), farmPlans, inquiries, activityLogs },
+        null,
+        2,
+      ),
       'application/json',
     );
   }
 
   function handleExportCSV() {
-    const headers = ['Farm Name', 'State', 'Acres', 'Crop', 'Investment', 'Expenses', 'Net Profit', 'ROI %', 'Risk', 'Status'];
+    const csvCell = (val: unknown): string => {
+      const raw = String(val ?? '');
+      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = [
+      'Farm Name',
+      'State',
+      'Acres',
+      'Crop',
+      'Investment',
+      'Expenses',
+      'Net Profit',
+      'ROI %',
+      'Risk',
+      'Status',
+    ];
     const rows = farmPlans.map((p) => [
-      `"${p.farmName.replace(/"/g, '""')}"`,
-      p.state,
-      p.acres,
-      `"${p.cropName.replace(/"/g, '""')}"`,
-      p.investment,
-      p.expenses,
-      p.netProfit,
-      p.roi,
-      p.risk,
-      p.status,
+      csvCell(p.farmName),
+      csvCell(p.state),
+      Number(p.acres) || 0,
+      csvCell(p.cropName),
+      Number(p.investment) || 0,
+      Number(p.expenses) || 0,
+      Number(p.netProfit) || 0,
+      Number(p.roi) || 0,
+      csvCell(p.risk),
+      csvCell(p.status),
     ]);
-    downloadFile('agriprofit-farm-plans.csv', [headers.join(','), ...rows.map((r) => r.join(','))].join('\n'), 'text/csv');
+    downloadFile(
+      'agriprofit-farm-plans.csv',
+      [headers.join(','), ...rows.map((r) => r.join(','))].join('\n'),
+      'text/csv;charset=utf-8',
+    );
   }
 
   if (!signedIn) {
     return (
-      <section className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4">
-        <div className="w-12 h-12 rounded-lg bg-emerald-50 text-[#14532D] flex items-center justify-center mx-auto">
-          <Lock className="w-5 h-5" />
+      <section className="glass-panel space-y-4 rounded-2xl p-10 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-[#34D399]/15 dark:text-[#34D399]">
+          <Lock className="h-5 w-5" />
         </div>
-        <div className="max-w-md mx-auto space-y-1.5">
-          <h2 className="text-xl font-bold text-slate-900">Your private cloud farm database</h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+        <div className="mx-auto max-w-md space-y-1.5">
+          <h2 className="font-display text-xl font-bold text-[#13261B] dark:text-white">
+            Your private cloud farm database
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Sign in with Google or your mobile number to save, edit, export, and track your farm profit plans securely in Firebase Firestore.
           </p>
         </div>
         <button
           type="button"
           onClick={onOpenAuth}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-sm font-semibold transition-colors"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 dark:bg-[#34D399] dark:text-[#0C1410] dark:hover:bg-[#5ce0b0]"
         >
-          Sign in to access saved plans
+          {t.signIn}
         </button>
       </section>
     );
@@ -166,68 +199,81 @@ export function DatabaseView({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium text-slate-500">Cloud Workspace · Firebase Firestore</p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">My Farm Database</h2>
-          <p className="text-sm text-slate-600 mt-1">
-            Private records isolated strictly to your signed-in account. Harvested plans and completed inquiries lock automatically.
-          </p>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#13261B] dark:text-white md:text-3xl">
+            {t.dbTitle}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t.dbSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-colors whitespace-nowrap"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DDE3D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#13261B] transition hover:bg-slate-50 dark:border-[#24382E] dark:bg-[#131F19] dark:text-white dark:hover:bg-[#192921]"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="h-3.5 w-3.5" />
             Export CSV
           </button>
           <button
             type="button"
             onClick={handleExportJSON}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-colors whitespace-nowrap"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DDE3D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#13261B] transition hover:bg-slate-50 dark:border-[#24382E] dark:bg-[#131F19] dark:text-white dark:hover:bg-[#192921]"
           >
-            <FileJson className="w-3.5 h-3.5" />
+            <FileJson className="h-3.5 w-3.5" />
             Export JSON
           </button>
           <button
             type="button"
             onClick={onNavigatePlanner}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 dark:bg-[#34D399] dark:text-[#0C1410] dark:hover:bg-[#5ce0b0]"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="h-3.5 w-3.5" />
             New Plan
           </button>
         </div>
       </div>
 
-      {/* Clean KPI strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-slate-200 rounded-xl p-5">
+      {/* KPI Strip */}
+      <div className="glass-panel grid grid-cols-2 gap-4 rounded-2xl p-5 lg:grid-cols-4">
         <div>
-          <p className="text-xs text-slate-500">Saved Farm Plans</p>
-          <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">{farmPlans.length}</p>
+          <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t.kpiSavedPlans}
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#13261B] dark:text-white">
+            {farmPlans.length}
+          </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Projected Net Profit</p>
-          <p className="font-mono tabular-nums text-2xl font-semibold text-[#15803D] mt-1">
+          <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t.kpiPortfolioProfit}
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700 dark:text-[#34D399]">
             {vaultLocked ? 'Locked' : formatINR(totalProfit)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Consultation Requests</p>
-          <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">{inquiries.length}</p>
+          <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Consultation Requests
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#13261B] dark:text-white">
+            {inquiries.length}
+          </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Audit Events</p>
-          <p className="font-mono tabular-nums text-2xl font-semibold text-slate-900 mt-1">{activityLogs.length}</p>
+          <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Audit Events
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#13261B] dark:text-white">
+            {activityLogs.length}
+          </p>
         </div>
       </div>
 
-      {/* Console container */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start overflow-x-auto max-w-full">
+      {/* Console Container */}
+      <div className="overflow-hidden glass-panel rounded-2xl">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#DDE3D8] p-4 dark:border-[#24382E] sm:p-5 lg:flex-row lg:items-center">
+          <div className="inline-flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-lg bg-[#F5F6F2] p-1 dark:bg-[#192921]">
             {(
               [
                 { id: 'farm_plans', label: `Farm Plans (${farmPlans.length})` },
@@ -243,8 +289,10 @@ export function DatabaseView({
                   setFilterStatus('all');
                   setSearchQuery('');
                 }}
-                className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  activeTab === tab.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`cursor-pointer whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-white text-[#13261B] shadow-xs dark:bg-[#0C1410] dark:text-white'
+                    : 'text-slate-600 hover:text-[#13261B] dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -254,33 +302,33 @@ export function DatabaseView({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search records..."
-                className="w-full h-9 pl-8 pr-3 rounded-lg border border-slate-300 bg-[#F7F9F7] text-xs text-slate-900 focus:outline-none focus:border-[#14532D]"
+                className="h-9 w-full rounded-lg border border-[#DDE3D8] bg-[#F5F6F2] pl-8 pr-3 text-xs text-[#13261B] focus:border-emerald-700 focus:outline-none dark:border-[#24382E] dark:bg-[#192921] dark:text-white dark:focus:border-[#34D399]"
               />
             </div>
 
-            <select
+            <LiquidSelect
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               aria-label="Filter records"
-              className="h-9 px-3 rounded-lg border border-slate-300 bg-[#F7F9F7] text-xs font-medium text-slate-800 focus:outline-none focus:border-[#14532D]"
+              className="h-9 rounded-lg border border-[#DDE3D8] bg-[#F5F6F2] px-3 text-xs font-medium text-[#13261B] focus:border-emerald-700 focus:outline-none dark:border-[#24382E] dark:bg-[#192921] dark:text-white"
             >
               {filterChoices.map((opt) => (
                 <option key={opt} value={opt}>
                   {opt === 'all' ? 'All statuses' : opt}
                 </option>
               ))}
-            </select>
+            </LiquidSelect>
 
             <button
               type="button"
               onClick={() => setClearConfirm(true)}
-              className="h-9 px-3 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium transition-colors whitespace-nowrap"
+              className="h-9 cursor-pointer whitespace-nowrap rounded-lg border border-rose-200 px-3 text-xs font-medium text-rose-700 transition hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/15"
             >
               Clear Tab
             </button>
@@ -289,86 +337,106 @@ export function DatabaseView({
 
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="p-8 space-y-3">
+            <div className="space-y-3 p-8">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-10 rounded-lg bg-slate-100 animate-pulse" />
+                <div
+                  key={i}
+                  className="h-10 animate-pulse rounded-lg bg-slate-100 dark:bg-[#192921]"
+                />
               ))}
             </div>
           ) : activeTab === 'farm_plans' ? (
-            <table className="w-full text-left border-collapse min-w-[760px]">
+            <table className="w-full min-w-[760px] border-collapse text-left">
               <thead>
-                <tr className="bg-[#F7F9F7] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Farm &amp; Region</th>
-                  <th className="py-3 px-4">Crop / Venture</th>
-                  <th className="py-3 px-4 text-right">Budget</th>
-                  <th className="py-3 px-4 text-right">Net Profit</th>
-                  <th className="py-3 px-4 text-right">ROI</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="border-b border-[#DDE3D8] bg-[#F5F6F2] text-xs font-semibold text-slate-600 dark:border-[#24382E] dark:bg-[#192921] dark:text-slate-300">
+                  <th className="px-4 py-3">Farm &amp; Region</th>
+                  <th className="px-4 py-3">Crop / Venture</th>
+                  <th className="px-4 py-3 text-right">Budget</th>
+                  <th className="px-4 py-3 text-right">{t.netProfit}</th>
+                  <th className="px-4 py-3 text-right">ROI</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#DDE3D8]/70 text-sm dark:divide-[#24382E]/80">
                 {filteredPlans.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 px-4 text-center text-slate-500">
-                      No saved farm plans yet. Run the profit simulator and click <strong>Save Plan</strong> to store one here.
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-slate-500 dark:text-slate-400"
+                    >
+                      No saved farm plans yet. Run the Profit Simulator and click{' '}
+                      <strong>{t.savePlan}</strong> to store one here.
                     </td>
                   </tr>
                 ) : (
                   filteredPlans.map((plan) => {
                     const locked = plan.status === 'Harvested';
                     return (
-                      <tr key={plan.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3 px-4">
-                          <p className="font-semibold text-slate-900">{plan.farmName}</p>
-                          <p className="text-xs text-slate-500">
+                      <tr
+                        key={plan.id}
+                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#192921]/50"
+                      >
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-[#13261B] dark:text-white">
+                            {plan.farmName}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             {plan.state} · {plan.acres} ac · {plan.soil}
                           </p>
                         </td>
-                        <td className="py-3 px-4 text-slate-800 font-medium">{plan.cropName}</td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-xs text-slate-700">
+                        <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
+                          {plan.cropName}
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300">
                           {vaultLocked ? '—' : formatINR(plan.budget)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#15803D]">
+                        <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-emerald-700 dark:text-[#34D399]">
                           {vaultLocked ? '—' : formatINR(plan.netProfit)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-xs font-semibold text-slate-800">
+                        <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-amber-700 dark:text-[#E8A838]">
                           {vaultLocked ? '—' : `${plan.roi}%`}
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="px-4 py-3">
                           {locked ? (
-                            <span className="text-xs font-semibold text-slate-500">Harvested (Locked)</span>
+                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                              Harvested (Locked)
+                            </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => void onCyclePlanStatus(plan)}
                               title={`Click to mark as ${nextPlanStatus(plan.status)}`}
-                              className={`text-xs font-semibold hover:underline underline-offset-2 ${
-                                plan.status === 'Active' ? 'text-[#15803D]' : 'text-[#B45309]'
+                              className={`cursor-pointer text-xs font-semibold underline-offset-2 hover:underline ${
+                                plan.status === 'Active'
+                                  ? 'text-emerald-700 dark:text-[#34D399]'
+                                  : 'text-amber-700 dark:text-[#E8A838]'
                               }`}
                             >
                               {plan.status} →
                             </button>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                        <td className="space-x-1 whitespace-nowrap px-4 py-3 text-right">
                           <button
                             type="button"
                             disabled={locked}
                             onClick={() => setEditingPlan(plan)}
                             aria-label="Edit plan"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DDE3D8] px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#24382E] dark:text-slate-200 dark:hover:bg-[#192921]"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="h-3.5 w-3.5" />
                             Edit
                           </button>
                           <button
                             type="button"
-                            onClick={() => setDeleteTarget({ kind: 'plan', id: plan.id, label: plan.cropName })}
+                            onClick={() =>
+                              setDeleteTarget({ kind: 'plan', id: plan.id, label: plan.cropName })
+                            }
                             aria-label="Delete plan"
-                            className="inline-flex items-center p-1.5 rounded-md text-red-700 hover:bg-red-50 transition-colors"
+                            className="inline-flex cursor-pointer items-center rounded-md p-1.5 text-rose-700 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/15"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </td>
                       </tr>
@@ -378,21 +446,24 @@ export function DatabaseView({
               </tbody>
             </table>
           ) : activeTab === 'inquiries' ? (
-            <table className="w-full text-left border-collapse min-w-[680px]">
+            <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="bg-[#F7F9F7] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">Location</th>
-                  <th className="py-3 px-4">Details</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="border-b border-[#DDE3D8] bg-[#F5F6F2] text-xs font-semibold text-slate-600 dark:border-[#24382E] dark:bg-[#192921] dark:text-slate-300">
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Contact</th>
+                  <th className="px-4 py-3">Location</th>
+                  <th className="px-4 py-3">Details</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#DDE3D8]/70 text-sm dark:divide-[#24382E]/80">
                 {filteredInquiries.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 px-4 text-center text-slate-500">
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-slate-500 dark:text-slate-400"
+                    >
                       No bookings or consultation requests submitted yet. Visit Account to book a walkthrough.
                     </td>
                   </tr>
@@ -400,36 +471,51 @@ export function DatabaseView({
                   filteredInquiries.map((inq) => {
                     const locked = inq.status === 'Completed';
                     return (
-                      <tr key={inq.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3 px-4 text-xs font-semibold text-slate-800 whitespace-nowrap">{inq.type}</td>
-                        <td className="py-3 px-4">
-                          <p className="font-semibold text-slate-900">{inq.name}</p>
-                          <p className="font-mono text-xs text-slate-500">{inq.phone}</p>
+                      <tr
+                        key={inq.id}
+                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#192921]/50"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-[#13261B] dark:text-slate-200">
+                          {inq.type}
                         </td>
-                        <td className="py-3 px-4 text-xs text-slate-700">{inq.location}</td>
-                        <td className="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">{inq.details}</td>
-                        <td className="py-3 px-4">
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-[#13261B] dark:text-white">{inq.name}</p>
+                          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                            {inq.phone}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
+                          {inq.location}
+                        </td>
+                        <td className="max-w-xs truncate px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                          {inq.details}
+                        </td>
+                        <td className="px-4 py-3">
                           {locked ? (
-                            <span className="text-xs font-semibold text-slate-500">Completed (Locked)</span>
+                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                              Completed (Locked)
+                            </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => void onCycleInquiryStatus(inq)}
                               title={`Click to mark as ${nextInquiryStatus(inq.status)}`}
-                              className="text-xs font-semibold text-[#14532D] hover:underline underline-offset-2"
+                              className="cursor-pointer text-xs font-semibold text-emerald-700 underline-offset-2 hover:underline dark:text-[#34D399]"
                             >
                               {inq.status} →
                             </button>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="px-4 py-3 text-right">
                           <button
                             type="button"
-                            onClick={() => setDeleteTarget({ kind: 'inquiry', id: inq.id, label: inq.name })}
+                            onClick={() =>
+                              setDeleteTarget({ kind: 'inquiry', id: inq.id, label: inq.name })
+                            }
                             aria-label="Delete inquiry"
-                            className="inline-flex items-center p-1.5 rounded-md text-red-700 hover:bg-red-50 transition-colors"
+                            className="inline-flex cursor-pointer items-center rounded-md p-1.5 text-rose-700 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/15"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </td>
                       </tr>
@@ -439,29 +525,41 @@ export function DatabaseView({
               </tbody>
             </table>
           ) : (
-            <table className="w-full text-left border-collapse min-w-[640px]">
+            <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
-                <tr className="bg-[#F7F9F7] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Event</th>
-                  <th className="py-3 px-4">Severity</th>
-                  <th className="py-3 px-4">Details</th>
-                  <th className="py-3 px-4 text-right">Timestamp</th>
+                <tr className="border-b border-[#DDE3D8] bg-[#F5F6F2] text-xs font-semibold text-slate-600 dark:border-[#24382E] dark:bg-[#192921] dark:text-slate-300">
+                  <th className="px-4 py-3">Event</th>
+                  <th className="px-4 py-3">Severity</th>
+                  <th className="px-4 py-3">Details</th>
+                  <th className="px-4 py-3 text-right">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#DDE3D8]/70 text-sm dark:divide-[#24382E]/80">
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-12 px-4 text-center text-slate-500">
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-slate-500 dark:text-slate-400"
+                    >
                       No audit events recorded yet.
                     </td>
                   </tr>
                 ) : (
                   filteredLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono text-xs font-semibold text-slate-800">{log.eventType}</td>
-                      <td className="py-3 px-4 text-xs font-medium text-slate-700">{log.severity}</td>
-                      <td className="py-3 px-4 text-xs text-slate-600">{log.details}</td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
+                    <tr
+                      key={log.id}
+                      className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#192921]/50"
+                    >
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#13261B] dark:text-white">
+                        {log.eventType}
+                      </td>
+                      <td className="px-4 py-3 text-xs font-medium text-slate-700 dark:text-slate-300">
+                        {log.severity}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                        {log.details}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         {isValidTimestampDisplay(log.createdAt)}
                       </td>
                     </tr>
@@ -473,7 +571,6 @@ export function DatabaseView({
         </div>
       </div>
 
-      {/* Edit Farm Plan Modal */}
       {editingPlan && (
         <EditPlanModal
           plan={editingPlan}
@@ -485,19 +582,24 @@ export function DatabaseView({
         />
       )}
 
-      {/* Delete confirmation modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-          <div className="max-w-sm w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Delete record?</h3>
-            <p className="text-sm text-slate-600">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="glass-panel-strong w-full max-w-sm space-y-4 rounded-2xl p-6">
+            <h3 className="font-display text-lg font-bold text-[#13261B] dark:text-white">
+              Delete record?
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Remove <strong>{deleteTarget.label}</strong> permanently from Firestore? This cannot be undone.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer rounded-lg border border-[#DDE3D8] px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#24382E] dark:text-slate-200 dark:hover:bg-[#192921]"
               >
                 Cancel
               </button>
@@ -514,7 +616,7 @@ export function DatabaseView({
                     if (i) await onDeleteInquiry(i);
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold"
+                className="cursor-pointer rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
               >
                 Delete
               </button>
@@ -523,19 +625,24 @@ export function DatabaseView({
         </div>
       )}
 
-      {/* Clear tab confirmation modal */}
       {clearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-          <div className="max-w-sm w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Clear all {activeTab.replace('_', ' ')}?</h3>
-            <p className="text-sm text-slate-600">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="glass-panel-strong w-full max-w-sm space-y-4 rounded-2xl p-6">
+            <h3 className="font-display text-lg font-bold text-[#13261B] dark:text-white">
+              Clear all {activeTab.replace('_', ' ')}?
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               This will permanently remove your saved records in this tab from Firebase Firestore.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setClearConfirm(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer rounded-lg border border-[#DDE3D8] px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#24382E] dark:text-slate-200 dark:hover:bg-[#192921]"
               >
                 Cancel
               </button>
@@ -545,7 +652,7 @@ export function DatabaseView({
                   setClearConfirm(false);
                   await onClearTable(activeTab);
                 }}
-                className="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold"
+                className="cursor-pointer rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
               >
                 Clear All
               </button>
@@ -591,51 +698,75 @@ function EditPlanModal({
     }
   }
 
+  const inputCls =
+    'h-10 w-full rounded-lg border border-[#DDE3D8] bg-[#F5F6F2] px-3 text-sm text-[#13261B] focus:border-emerald-700 focus:outline-none dark:border-[#24382E] dark:bg-[#192921] dark:text-white dark:focus:border-[#34D399]';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+    >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"
+        className="glass-panel-strong w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h3 className="text-lg font-bold text-slate-900">Edit Farm Plan</h3>
-          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-lg hover:bg-slate-100">
-            <X className="w-4 h-4" />
+        <div className="flex items-center justify-between border-b border-[#DDE3D8] px-6 py-4 dark:border-[#24382E]">
+          <h3 className="font-display text-lg font-bold text-[#13261B] dark:text-white">
+            Edit Farm Plan
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#192921]"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Farm Name</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Farm Name
+            </label>
             <input
               required
               value={form.farmName}
               onChange={(e) => setForm({ ...form, farmName: e.target.value })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#14532D]"
+              className={inputCls}
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Crop / Venture</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Crop / Venture
+            </label>
             <input
               required
               value={form.cropName}
               onChange={(e) => setForm({ ...form, cropName: e.target.value })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#14532D]"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">State</label>
-            <select
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              State
+            </label>
+            <LiquidSelect
               value={form.state}
               onChange={(e) => setForm({ ...form, state: e.target.value })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+              className={inputCls}
             >
               {INDIAN_STATES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
-            </select>
+            </LiquidSelect>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Acres</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Acres
+            </label>
             <input
               type="number"
               min={0.5}
@@ -643,70 +774,82 @@ function EditPlanModal({
               step={0.5}
               value={form.acres}
               onChange={(e) => setForm({ ...form, acres: Number(e.target.value) })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 font-mono text-sm"
+              className={`${inputCls} font-mono`}
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Soil</label>
-            <select
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Soil
+            </label>
+            <LiquidSelect
               value={form.soil}
               onChange={(e) => setForm({ ...form, soil: e.target.value })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+              className={inputCls}
             >
               {SOIL_TYPES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
-            </select>
+            </LiquidSelect>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Water Source</label>
-            <select
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Water Source
+            </label>
+            <LiquidSelect
               value={form.water}
               onChange={(e) => setForm({ ...form, water: e.target.value })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+              className={inputCls}
             >
               {WATER_SOURCES.map((w) => (
-                <option key={w} value={w}>{w}</option>
+                <option key={w} value={w}>
+                  {w}
+                </option>
               ))}
-            </select>
+            </LiquidSelect>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Status
+            </label>
+            <LiquidSelect
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as PlanStatus })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+              className={inputCls}
             >
               <option value="Planned">Planned</option>
               <option value="Active">Active</option>
               <option value="Harvested">Harvested (Locks Plan)</option>
-            </select>
+            </LiquidSelect>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Risk Level</label>
-            <select
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Risk Level
+            </label>
+            <LiquidSelect
               value={form.risk}
               onChange={(e) => setForm({ ...form, risk: e.target.value as RiskLevel })}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
+              className={inputCls}
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
               <option value="High">High</option>
-            </select>
+            </LiquidSelect>
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-[#DDE3D8] px-6 py-4 dark:border-[#24382E]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="cursor-pointer rounded-lg border border-[#DDE3D8] px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#24382E] dark:text-slate-200 dark:hover:bg-[#192921]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-xs font-semibold disabled:opacity-60"
+            className="cursor-pointer rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#34D399] dark:text-[#0C1410]"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

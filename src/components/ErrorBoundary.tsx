@@ -15,7 +15,11 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   static getDerivedStateFromError(error: Error): State {
     let message = error.message || 'An unexpected error occurred.';
     try {
-      const parsed = JSON.parse(message) as { error?: string; operationType?: string; path?: string };
+      const parsed = JSON.parse(message) as {
+        error?: string;
+        operationType?: string;
+        path?: string;
+      };
       if (parsed.error && parsed.operationType) {
         message = `Database ${parsed.operationType} error at ${parsed.path ?? 'unknown path'}: ${parsed.error}`;
       }
@@ -32,23 +36,25 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F7F9F7] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl p-8 space-y-5">
-            <div className="w-11 h-11 rounded-lg bg-red-50 text-red-700 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F5F6F2] p-6 dark:bg-[#0C1410]">
+          <div className="w-full max-w-lg space-y-5 rounded-xl border border-[#DDE3D8] bg-white p-8 dark:border-[#24382E] dark:bg-[#131F19]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+              <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-xl font-bold text-slate-900">Something interrupted this session</h1>
-              <p className="text-sm text-slate-600 leading-relaxed break-words">
+              <h1 className="font-display text-xl font-bold text-[#13261B] dark:text-white">
+                Something interrupted this session
+              </h1>
+              <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {this.state.errorMessage}
               </p>
             </div>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium transition-colors"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-800 dark:bg-[#34D399] dark:text-[#0C1410]"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="h-4 w-4" />
               Reload Application
             </button>
           </div>

@@ -32,12 +32,12 @@ service cloud.firestore {
       );
     }
 
-    // Bootstrapped Admin (requires verified email claim) OR explicit /admins/{uid} doc
+    // Single Creator Admin Only (hard-locked: requires verified email claim matching the sole app creator)
     function isAdmin() {
-      return isSignedIn() && (
-        (request.auth.token.email_verified == true && request.auth.token.email == 'rameshsevathaiya@gmail.com') ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'rameshsevathaiya@gmail.com';
     }
 
     function isOwner(userId) {
@@ -81,7 +81,7 @@ service cloud.firestore {
       && data.state is string && data.state.size() >= 1 && data.state.size() <= 50
       && isFiniteNumberInRange(data.acres, 0.1, 500)
       && data.planTier in ['Free Starter', 'Smart Farmer Pro', 'FPO Enterprise']
-      && data.authProvider in ['google.com', 'phone']
+      && data.authProvider in ['google.com', 'phone', 'password']
       && isValidPinHash(data.vaultPinHash)
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
@@ -197,10 +197,278 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
-    // ---- 0. Admin Registry (read-only to admins; managed via Console/Admin) ----
+    function isValidDemoMedia(data, mediaId) {
+      return data.keys().hasAll([
+        'id', 'kind', 'title', 'category', 'description',
+        'mediaUrl', 'thumbnailUrl', 'featured', 'active', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'kind', 'title', 'category', 'description',
+        'mediaUrl', 'thumbnailUrl', 'featured', 'active', 'updatedAt'
+      ])
+      && data.id is string && data.id == mediaId && isValidId(data.id)
+      && data.kind in ['video', 'image']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+      && data.description is string && data.description.size() <= 500
+      && data.mediaUrl is string && data.mediaUrl.size() >= 1 && data.mediaUrl.size() <= 750000
+      && data.mediaUrl.matches('^(https?://.+|data:(image|video)/.+)$')
+      && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 250000
+      && (data.thumbnailUrl == '' || data.thumbnailUrl.matches('^(https?://.+|data:image/.+)$'))
+      && data.featured is bool
+      && data.active is bool
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMarketPrice(data, priceId) {
+      return data.keys().hasAll([
+        'id', 'crop', 'market', 'state', 'pricePerQuintal', 'priceDate', 'sourceNote', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'crop', 'market', 'state', 'pricePerQuintal', 'priceDate', 'sourceNote', 'updatedAt'
+      ])
+      && data.id is string && data.id == priceId && isValidId(data.id)
+      && data.crop is string && data.crop.size() >= 1 && data.crop.size() <= 80
+      && data.market is string && data.market.size() >= 1 && data.market.size() <= 80
+      && data.state is string && data.state.size() >= 1 && data.state.size() <= 50
+      && isFiniteNumberInRange(data.pricePerQuintal, 1, 1000000)
+      && data.priceDate is string && data.priceDate.size() >= 8 && data.priceDate.size() <= 20
+      && data.sourceNote is string && data.sourceNote.size() <= 120
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidFarmRecord(data, userId, farmId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'district', 'state', 'acres',
+        'soilType', 'waterSource', 'season', 'budget', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'district', 'state', 'acres',
+        'area', 'areaUnit',
+        'soilType', 'waterSource', 'season', 'budget', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == farmId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.district is string && data.district.size() >= 1 && data.district.size() <= 80
+      && data.state is string && data.state.size() >= 1 && data.state.size() <= 50
+      && isFiniteNumberInRange(data.acres, 0.1, 500)
+      && (!('area' in data) || isFiniteNumberInRange(data.area, 0.1, 50000))
+      && (!('areaUnit' in data) || data.areaUnit in ['acre', 'hectare', 'bigha', 'gunta', 'cent', 'kanal'])
+      && data.soilType is string && data.soilType.size() >= 1 && data.soilType.size() <= 50
+      && data.waterSource is string && data.waterSource.size() >= 1 && data.waterSource.size() <= 50
+      && data.season in ['Kharif', 'Rabi', 'Zaid', 'Year-Round']
+      && isFiniteNumberInRange(data.budget, 1000, 50000000)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubsidy(data, subsidyId) {
+      return data.keys().hasAll([
+        'id', 'cropId', 'name', 'benefit', 'eligibility', 'portalUrl', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'cropId', 'state', 'name', 'benefit', 'eligibility', 'portalUrl', 'updatedAt'
+      ])
+      && data.id is string && data.id == subsidyId && isValidId(data.id)
+      && data.cropId is string && data.cropId.size() >= 1 && data.cropId.size() <= 50
+      && (!('state' in data) || (data.state is string && data.state.size() >= 1 && data.state.size() <= 50))
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+      && data.benefit is string && data.benefit.size() >= 1 && data.benefit.size() <= 240
+      && data.eligibility is string && data.eligibility.size() <= 240
+      && data.portalUrl is string && data.portalUrl.size() <= 240
+      && (data.portalUrl == '' || data.portalUrl.matches('^https?://.+'))
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCropStat(data, statId) {
+      return data.keys().hasAll([
+        'id', 'cropId', 'cropName', 'state', 'district', 'yieldPerAcre',
+        'costPerAcre', 'unitLabel', 'source', 'year', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'cropId', 'cropName', 'state', 'district', 'yieldPerAcre',
+        'costPerAcre', 'unitLabel', 'source', 'year', 'updatedAt'
+      ])
+      && data.id is string && data.id == statId && isValidId(data.id)
+      && data.cropId is string && data.cropId.size() >= 1 && data.cropId.size() <= 50 && data.cropId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.cropName is string && data.cropName.size() >= 1 && data.cropName.size() <= 100
+      && data.state is string && data.state.size() >= 1 && data.state.size() <= 50
+      && data.district is string && data.district.size() <= 80
+      && isFiniteNumberInRange(data.yieldPerAcre, 0, 1000000)
+      && isFiniteNumberInRange(data.costPerAcre, 0, 50000000)
+      && data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 30
+      && data.source is string && data.source.size() <= 120
+      && isFiniteNumberInRange(data.year, 2000, 2100)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSensor(data, userId, sensorId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'farmName', 'label', 'deviceType', 'moisturePct',
+        'thresholdPct', 'mode', 'pumpOn', 'status', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'farmName', 'label', 'deviceType', 'moisturePct',
+        'thresholdPct', 'mode', 'pumpOn', 'status', 'updatedAt'
+      ])
+      && data.id is string && data.id == sensorId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 80
+      && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+      && data.deviceType is string && data.deviceType.size() >= 1 && data.deviceType.size() <= 60
+      && isFiniteNumberInRange(data.moisturePct, 0, 100)
+      && isFiniteNumberInRange(data.thresholdPct, 5, 95)
+      && data.mode in ['Auto', 'Manual']
+      && data.pumpOn is bool
+      && data.status in ['Active', 'Idle', 'Offline']
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidIrrigationEvent(data, userId, eventId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'farmName', 'sensorLabel', 'mode', 'litres',
+        'durationMin', 'startedAt', 'endedAt', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'farmName', 'sensorLabel', 'mode', 'litres',
+        'durationMin', 'startedAt', 'endedAt', 'createdAt'
+      ])
+      && data.id is string && data.id == eventId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 80
+      && data.sensorLabel is string && data.sensorLabel.size() >= 1 && data.sensorLabel.size() <= 80
+      && data.mode in ['Auto', 'Manual']
+      && isFiniteNumberInRange(data.litres, 1, 1000000)
+      && isFiniteNumberInRange(data.durationMin, 1, 1440)
+      && data.startedAt is string && data.startedAt.size() >= 1 && data.startedAt.size() <= 40
+      && data.endedAt is string && data.endedAt.size() >= 1 && data.endedAt.size() <= 40
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAlert(data, userId, alertId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'category', 'severity', 'message', 'read', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'category', 'severity', 'message', 'read', 'createdAt'
+      ])
+      && data.id is string && data.id == alertId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.category in ['Weather', 'Soil', 'Irrigation', 'Subsidy']
+      && data.severity in ['Info', 'Warning', 'High']
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 300
+      && data.read is bool
+      && data.createdAt is timestamp;
+    }
+
+    function isValidSupportTicket(data, userId, ticketId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'phone', 'topic', 'message', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'phone', 'topic', 'message', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == ticketId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && isValidOptionalPhone(data.phone)
+      && data.topic in ['Technical Help', 'Crop Advice', 'Field Agent Visit', 'Billing / Plan', 'IoT Setup']
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+      && data.status in ['Open', 'In Progress', 'Resolved']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedback(data, userId, feedbackId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'rating', 'npsScore', 'comment', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'rating', 'npsScore', 'comment', 'createdAt'
+      ])
+      && data.id is string && data.id == feedbackId && isValidId(data.id)
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && isFiniteNumberInRange(data.rating, 1, 5)
+      && isFiniteNumberInRange(data.npsScore, 0, 10)
+      && data.comment is string && data.comment.size() <= 500
+      && data.createdAt is timestamp;
+    }
+
+    function isValidUpiPaymentConfig(data) {
+      return data.keys().hasAll([
+        'enabled', 'upiId', 'payeeName', 'qrImageDataUrl', 'instructions', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'enabled', 'upiId', 'payeeName', 'qrImageDataUrl', 'instructions', 'updatedAt'
+      ])
+      && data.enabled is bool
+      && data.upiId is string && data.upiId.size() <= 100
+      && data.upiId.matches('^([a-zA-Z0-9.\\-_]{2,64}@[a-zA-Z]{2,32})?$')
+      && data.payeeName is string && data.payeeName.size() <= 80
+      && data.qrImageDataUrl is string && data.qrImageDataUrl.size() <= 500000
+      && (data.qrImageDataUrl == '' || data.qrImageDataUrl.matches('^(/assets/[a-zA-Z0-9/_\\-.]+|https?://.+|data:image/(png|jpeg|jpg|webp);base64,.+)$'))
+      && data.instructions is string && data.instructions.size() <= 300
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentSubmission(data, paymentId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'payerName', 'payerPhone', 'planTier', 'billingCycle',
+        'amount', 'utr', 'note', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'payerName', 'payerPhone', 'planTier', 'billingCycle',
+        'amount', 'utr', 'note', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == paymentId && isValidId(data.id)
+      && data.ownerId is string && isValidId(data.ownerId)
+      && data.payerName is string && data.payerName.size() >= 1 && data.payerName.size() <= 80
+      && isValidOptionalPhone(data.payerPhone)
+      && data.planTier in ['Smart Farmer Pro', 'FPO Enterprise']
+      && data.billingCycle in ['monthly', 'yearly']
+      && data.amount in [299, 2499, 1999, 17999]
+      && data.utr is string && data.utr.size() >= 6 && data.utr.size() <= 32 && data.utr.matches('^[a-zA-Z0-9\\-_]+$')
+      && data.note is string && data.note.size() <= 300
+      && data.status in ['pending_verification', 'approved', 'rejected']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLiveFeed(data, feedId) {
+      return data.keys().hasAll([
+        'id', 'workspace', 'tab', 'title', 'summary', 'source', 'sourceUrl',
+        'state', 'priority', 'attrKey', 'attrValue', 'pinned', 'active',
+        'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'workspace', 'tab', 'title', 'summary', 'source', 'sourceUrl',
+        'state', 'priority', 'attrKey', 'attrValue', 'pinned', 'active',
+        'createdBy', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == feedId && isValidId(data.id)
+      && data.workspace in ['farms', 'value_added', 'both']
+      && data.tab in ['market', 'schemes', 'seeds_inputs', 'foods_fssai', 'loans', 'weather', 'news', 'attributes']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.summary is string && data.summary.size() <= 600
+      && data.source is string && data.source.size() <= 100
+      && data.sourceUrl is string && data.sourceUrl.size() <= 300
+      && (data.sourceUrl == '' || data.sourceUrl.matches('^https?://.+'))
+      && data.state is string && data.state.size() <= 60
+      && data.priority in ['normal', 'important', 'urgent']
+      && data.attrKey is string && data.attrKey.size() <= 60
+      && data.attrValue is string && data.attrValue.size() <= 160
+      && data.pinned is bool
+      && data.active is bool
+      && data.createdBy is string && data.createdBy == request.auth.uid && isValidId(data.createdBy)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ---- 0. Admin Registry Disabled (Single Admin Only) ----
     match /admins/{adminId} {
-      allow get: if isSignedIn() && request.auth.uid == adminId;
-      allow list, write: if false;
+      allow read, write: if false;
     }
 
     // ---- 1. Admin-Editable Crop & Agri-Venture Catalog ----
@@ -226,12 +494,89 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- 2b. Admin-Uploaded Demo Videos & Demo Images ----
+    match /demo_media/{mediaId} {
+      allow get: if isValidId(mediaId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(mediaId)
+        && isValidDemoMedia(incoming(), mediaId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // ---- 2b2. Real-Time Live Feed & Custom Tab Attributes ----
+    match /live_feeds/{feedId} {
+      allow get: if isValidId(feedId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(feedId)
+        && isValidLiveFeed(incoming(), feedId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(feedId)
+        && isValidLiveFeed(incoming(), feedId)
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(feedId);
+    }
+
+    // ---- 2c. Market Prices (Public Read, Single Admin Write) ----
+    match /market_prices/{priceId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(priceId)
+        && isValidMarketPrice(incoming(), priceId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(priceId);
+    }
+
+    // ---- 2d. Subsidies Mapping (Public Read, Single Admin Write) ----
+    match /subsidies/{subsidyId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(subsidyId)
+        && isValidSubsidy(incoming(), subsidyId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(subsidyId);
+    }
+
+    // ---- 2e. Crop Yield & Cost Stats (Public Read, Single Admin Write) ----
+    match /crop_stats/{statId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(statId)
+        && isValidCropStat(incoming(), statId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(statId);
+    }
+
+    // ---- 2f. Deleted Billing Config (Locked — Subscriptions Removed) ----
+    match /payment_config/{configId} {
+      allow read, write: if false;
+    }
+
+    // ---- 2g. Deleted Billing Submissions (Locked — Subscriptions Removed) ----
+    match /payment_submissions/{paymentId} {
+      allow read, write: if false;
+    }
+
     // ---- 3. Admin CollectionGroup Read Access ----
     match /{path=**}/farm_plans/{planId} {
       allow list: if isAdmin();
     }
 
     match /{path=**}/inquiries/{inquiryId} {
+      allow list: if isAdmin();
+    }
+
+    match /{path=**}/support_tickets/{ticketId} {
+      allow list: if isAdmin();
+    }
+
+    match /{path=**}/feedback/{feedbackId} {
       allow list: if isAdmin();
     }
 
@@ -260,6 +605,29 @@ service cloud.firestore {
         );
 
       allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+
+      // ---- 4b. Farmer Saved Farms Profile ----
+      match /farms/{farmId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(farmId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(farmId)
+          && isValidFarmRecord(incoming(), userId, farmId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(farmId)
+          && isValidFarmRecord(incoming(), userId, farmId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin());
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(farmId);
+      }
 
       // ---- 5. Saved Farm Profit Plans ----
       match /farm_plans/{planId} {
@@ -347,6 +715,97 @@ service cloud.firestore {
         allow update: if false;
 
         allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(logId);
+      }
+
+      // ---- 8. Smart Irrigation Sensors ----
+      match /sensors/{sensorId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(sensorId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create, update: if (isOwner(userId) || isAdmin())
+          && isValidId(userId)
+          && isValidId(sensorId)
+          && isValidSensor(incoming(), userId, sensorId)
+          && incoming().updatedAt == request.time;
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(sensorId);
+      }
+
+      // ---- 9. Irrigation Events Log ----
+      match /irrigation_events/{eventId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(eventId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(eventId)
+          && isValidIrrigationEvent(incoming(), userId, eventId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(eventId);
+      }
+
+      // ---- 10. User Weather, Soil, Irrigation & Subsidy Alerts ----
+      match /alerts/{alertId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(alertId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(alertId)
+          && isValidAlert(incoming(), userId, alertId)
+          && incoming().createdAt == request.time;
+
+        allow update: if (isOwner(userId) || isAdmin())
+          && isValidId(userId)
+          && isValidId(alertId)
+          && isValidAlert(incoming(), userId, alertId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt;
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(alertId);
+      }
+
+      // ---- 11. Support Tickets & Field Visit Requests ----
+      match /support_tickets/{ticketId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(ticketId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ticketId)
+          && isValidSupportTicket(incoming(), userId, ticketId)
+          && incoming().status == 'Open'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isAdmin()
+          && isValidId(userId)
+          && isValidId(ticketId)
+          && isValidSupportTicket(incoming(), userId, ticketId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(ticketId);
+      }
+
+      // ---- 12. In-App Ratings & NPS/CSAT Feedback ----
+      match /feedback/{feedbackId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(feedbackId);
+        allow list: if isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(feedbackId)
+          && isValidFeedback(incoming(), userId, feedbackId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(feedbackId);
       }
     }
   }

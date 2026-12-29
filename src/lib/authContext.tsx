@@ -1,10 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   RecaptchaVerifier,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
   signOut,
+  updatePassword,
+  updateProfile,
   type ConfirmationResult,
   type User,
 } from 'firebase/auth';
@@ -34,6 +42,17 @@ interface ProfileUpdatePayload {
   acres: number;
 }
 
+export type AuthModalMode = 'signin' | 'signup';
+export type AuthModalTab = 'email' | 'google' | 'phone';
+
+interface EmailSignUpPayload {
+  displayName: string;
+  email: string;
+  password: string;
+  state: string;
+  acres: number;
+}
+
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'rameshsevathaiya@gmail.com';
 
 interface FirebaseContextValue {
@@ -42,12 +61,21 @@ interface FirebaseContextValue {
   profile: UserProfile | null;
   profileLoading: boolean;
   isAdmin: boolean;
+  needsEmailVerification: boolean;
   authModalOpen: boolean;
-  openAuthModal: (initialTab?: 'google' | 'phone') => void;
+  authModalMode: AuthModalMode;
+  setAuthModalMode: (mode: AuthModalMode) => void;
+  openAuthModal: (initialTab?: AuthModalTab, mode?: AuthModalMode) => void;
   closeAuthModal: () => void;
-  authModalTab: 'google' | 'phone';
-  setAuthModalTab: (tab: 'google' | 'phone') => void;
+  authModalTab: AuthModalTab;
+  setAuthModalTab: (tab: AuthModalTab) => void;
   signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (payload: EmailSignUpPayload) => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshAuthUser: () => Promise<boolean>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   sendPhoneOtp: (rawPhone: string, recaptchaContainerId: string) => Promise<void>;
   verifyPhoneOtp: (code: string) => Promise<void>;
   resetPhoneFlow: () => void;
@@ -59,7 +87,10 @@ interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-async function ensureUserProfile(firebaseUser: User): Promise<UserProfile> {
+async function ensureUserProfile(
+  firebaseUser: User,
+  overrides?: { displayName?: string; state?: string; acres?: number },
+): Promise<UserProfile> {
   const path = `users/${firebaseUser.uid}`;
   const ref = doc(db, 'users', firebaseUser.uid);
   try {
@@ -69,8 +100,10 @@ async function ensureUserProfile(firebaseUser: User): Promise<UserProfile> {
     }
 
     const rawProvider = firebaseUser.providerData[0]?.providerId;
-    const authProvider: AuthProviderId = rawProvider === 'phone' ? 'phone' : 'google.com';
+    const authProvider: AuthProviderId =
+      rawProvider === 'phone' ? 'phone' : rawProvider === 'password' ? 'password' : 'google.com';
     const defaultName =
+      overrides?.displayName ||
       firebaseUser.displayName ||
       (firebaseUser.email ? firebaseUser.email.split('@')[0] : '') ||
       (firebaseUser.phoneNumber ? `Farmer ${firebaseUser.phoneNumber.slice(-4)}` : 'Farmer');
@@ -82,8 +115,8 @@ async function ensureUserProfile(firebaseUser: User): Promise<UserProfile> {
       phone: FIELD_PATTERNS.phoneOptional.test(firebaseUser.phoneNumber ?? '')
         ? sanitizeText(firebaseUser.phoneNumber ?? '', FIELD_LIMITS.phoneOptional.max, '')
         : '',
-      state: 'Tamil Nadu',
-      acres: 2,
+      state: sanitizeText(overrides?.state ?? 'Maharashtra', FIELD_LIMITS.state.max, 'Maharashtra'),
+      acres: clampNumber(overrides?.acres ?? 2, 0.1, 500, 2),
       planTier: 'Free Starter',
       authProvider,
       vaultPinHash: '',
@@ -96,7 +129,13 @@ async function ensureUserProfile(firebaseUser: User): Promise<UserProfile> {
       firebaseUser.uid,
       'ACCOUNT_CREATED',
       'Info',
-      `Profile initialized via ${authProvider === 'phone' ? 'Phone OTP' : 'Google Sign-In'}.`,
+      `Profile initialized via ${
+        authProvider === 'phone'
+          ? 'Phone OTP'
+          : authProvider === 'password'
+            ? 'Email & Password'
+            : 'Google Sign-In'
+      }.`,
     );
     return {
       ...newProfile,
@@ -115,10 +154,15 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalTab, setAuthModalTab] = useState<'google' | 'phone'>('google');
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('signin');
+  const [authModalTab, setAuthModalTab] = useState<AuthModalTab>('email');
   const [otpSent, setOtpSent] = useState(false);
 
+  const pendingProfileDraftRef = useRef<{ displayName: string; state: string; acres: number } | null>(
+    null,
+  );
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
+  const recaptchaHostIdRef = useRef<string | null>(null);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
 
   const clearRecaptcha = useCallback(() => {
@@ -130,6 +174,12 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
       recaptchaRef.current = null;
     }
+    if (recaptchaHostIdRef.current) {
+      const host = document.getElementById(recaptchaHostIdRef.current);
+      if (host) {
+        host.replaceChildren();
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -140,21 +190,37 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       if (nextUser) {
         setProfileLoading(true);
         try {
-          const emailAdmin =
+          const isSingleAdmin =
             nextUser.emailVerified &&
             nextUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
-          let docAdmin = false;
-          if (!emailAdmin) {
-            try {
-              const adminSnap = await getDoc(doc(db, 'admins', nextUser.uid));
-              docAdmin = adminSnap.exists();
-            } catch {
-              docAdmin = false;
-            }
+          setIsAdmin(isSingleAdmin);
+          const verifiedIdentity = nextUser.emailVerified || Boolean(nextUser.phoneNumber);
+          if (verifiedIdentity) {
+            const loaded = await ensureUserProfile(
+              nextUser,
+              pendingProfileDraftRef.current ?? undefined,
+            );
+            pendingProfileDraftRef.current = null;
+            setProfile(loaded);
+          } else {
+            // Email/Password account not yet verified: keep a lightweight in-memory preview
+            // until the user clicks the verification link required by Firestore security rules.
+            setProfile({
+              uid: nextUser.uid,
+              displayName:
+                pendingProfileDraftRef.current?.displayName ||
+                nextUser.displayName ||
+                nextUser.email?.split('@')[0] ||
+                'Farmer',
+              email: nextUser.email ?? '',
+              phone: nextUser.phoneNumber ?? '',
+              state: pendingProfileDraftRef.current?.state ?? 'Maharashtra',
+              acres: pendingProfileDraftRef.current?.acres ?? 2,
+              planTier: 'Free Starter',
+              authProvider: 'password',
+              vaultPinHash: '',
+            });
           }
-          setIsAdmin(emailAdmin || docAdmin);
-          const loaded = await ensureUserProfile(nextUser);
-          setProfile(loaded);
         } catch (err) {
           console.error('Failed to load profile:', err);
           setProfile(null);
@@ -173,12 +239,16 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     };
   }, [clearRecaptcha]);
 
-  const openAuthModal = useCallback((initialTab: 'google' | 'phone' = 'google') => {
-    setAuthModalTab(initialTab);
-    setOtpSent(false);
-    confirmationRef.current = null;
-    setAuthModalOpen(true);
-  }, []);
+  const openAuthModal = useCallback(
+    (initialTab: AuthModalTab = 'email', mode: AuthModalMode = 'signin') => {
+      setAuthModalMode(mode);
+      setAuthModalTab(initialTab);
+      setOtpSent(false);
+      confirmationRef.current = null;
+      setAuthModalOpen(true);
+    },
+    [],
+  );
 
   const closeAuthModal = useCallback(() => {
     setAuthModalOpen(false);
@@ -201,20 +271,108 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     setAuthModalOpen(false);
   }, []);
 
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
+    const cleanEmail = email.trim();
+    const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+    if (cred.user && cred.user.emailVerified) {
+      await logActivity(cred.user.uid, 'AUTH_EMAIL_LOGIN', 'Info', 'Signed in with Email & Password.');
+    }
+    setAuthModalOpen(false);
+  }, []);
+
+  const signUpWithEmail = useCallback(async (payload: EmailSignUpPayload) => {
+    const cleanEmail = payload.email.trim();
+    const cleanName = sanitizeText(payload.displayName, FIELD_LIMITS.displayName.max, 'Farmer');
+    const cleanState = sanitizeText(payload.state, FIELD_LIMITS.state.max, 'Maharashtra');
+    const cleanAcres = clampNumber(payload.acres, 0.1, 500, 2);
+
+    pendingProfileDraftRef.current = {
+      displayName: cleanName,
+      state: cleanState,
+      acres: cleanAcres,
+    };
+
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, payload.password);
+    await updateProfile(cred.user, { displayName: cleanName });
+    try {
+      await sendEmailVerification(cred.user);
+    } catch {
+      // Verification email can be resent manually from Account view if rate-limited
+    }
+  }, []);
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim());
+  }, []);
+
+  const resendVerificationEmail = useCallback(async () => {
+    if (!auth.currentUser) throw new Error('Sign in first to resend verification.');
+    await sendEmailVerification(auth.currentUser);
+  }, []);
+
+  const refreshAuthUser = useCallback(async (): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);
+    const refreshed = auth.currentUser;
+    const isVerified = refreshed.emailVerified || Boolean(refreshed.phoneNumber);
+    setUser(refreshed);
+    const isSingleAdmin =
+      refreshed.emailVerified &&
+      refreshed.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+    setIsAdmin(isSingleAdmin);
+    if (isVerified) {
+      const loaded = await ensureUserProfile(refreshed, pendingProfileDraftRef.current ?? undefined);
+      pendingProfileDraftRef.current = null;
+      setProfile(loaded);
+    }
+    return isVerified;
+  }, []);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    if (!auth.currentUser || !auth.currentUser.email) {
+      throw new Error('Password change is only available for email/password accounts.');
+    }
+    const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+    await reauthenticateWithCredential(auth.currentUser, credential);
+    await updatePassword(auth.currentUser, newPassword);
+    if (auth.currentUser.emailVerified) {
+      await logActivity(auth.currentUser.uid, 'PASSWORD_CHANGED', 'Info', 'Account password updated.');
+    }
+  }, []);
+
   const sendPhoneOtp = useCallback(
     async (rawPhone: string, recaptchaContainerId: string) => {
       const e164 = normalizePhoneForAuth(rawPhone);
       if (!/^\+[1-9]\d{7,14}$/.test(e164)) {
         throw new Error('Enter a valid mobile number with country code (e.g., +91 9876543210).');
       }
+      recaptchaHostIdRef.current = recaptchaContainerId;
       clearRecaptcha();
-      const verifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
+
+      const host = document.getElementById(recaptchaContainerId);
+      if (!host) {
+        throw new Error('Security check container is missing. Close and reopen the sign-in dialog.');
+      }
+
+      // Always render reCAPTCHA inside a brand-new detached child element so retries
+      // never hit "reCAPTCHA has already been rendered in this element".
+      const mountNode = document.createElement('div');
+      host.replaceChildren(mountNode);
+
+      const verifier = new RecaptchaVerifier(auth, mountNode, {
         size: 'invisible',
       });
       recaptchaRef.current = verifier;
-      const result = await signInWithPhoneNumber(auth, e164, verifier);
-      confirmationRef.current = result;
-      setOtpSent(true);
+
+      try {
+        const result = await signInWithPhoneNumber(auth, e164, verifier);
+        confirmationRef.current = result;
+        setOtpSent(true);
+      } catch (err) {
+        clearRecaptcha();
+        throw err;
+      }
     },
     [clearRecaptcha],
   );
@@ -255,7 +413,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       const payload = {
         displayName: sanitizeText(updates.displayName, FIELD_LIMITS.displayName.max, 'Farmer'),
         phone: cleanPhone,
-        state: sanitizeText(updates.state, FIELD_LIMITS.state.max, 'Tamil Nadu'),
+        state: sanitizeText(updates.state, FIELD_LIMITS.state.max, 'Maharashtra'),
         acres: clampNumber(updates.acres, 0.1, 500, 2),
         updatedAt: serverTimestamp(),
       };
@@ -310,6 +468,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     [user],
   );
 
+  const needsEmailVerification = Boolean(user && !user.emailVerified && !user.phoneNumber);
+
   return (
     <FirebaseContext.Provider
       value={{
@@ -318,12 +478,21 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         profile,
         profileLoading,
         isAdmin,
+        needsEmailVerification,
         authModalOpen,
+        authModalMode,
+        setAuthModalMode,
         openAuthModal,
         closeAuthModal,
         authModalTab,
         setAuthModalTab,
         signInWithGoogle,
+        signInWithEmail,
+        signUpWithEmail,
+        sendPasswordReset,
+        resendVerificationEmail,
+        refreshAuthUser,
+        changePassword,
         sendPhoneOtp,
         verifyPhoneOtp,
         resetPhoneFlow,

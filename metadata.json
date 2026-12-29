@@ -1,6 +1,11 @@
 {
   "name": "AgriProfit AI",
   "description": "Smart farming profit simulator, Firebase cloud database, editable Admin Panel, worldwide agriculture sources, and Ask AI assistant for farmers.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation",
+    "camera"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

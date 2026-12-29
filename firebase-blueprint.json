@@ -113,6 +113,48 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["brandTagline", "announcement", "supportEmail", "contactPhone", "whatsappNumber", "defaultState", "updatedAt"]
+    },
+    "DemoMedia": {
+      "title": "Demo Media",
+      "description": "Admin-uploaded agriculture demo videos and demo images displayed in the gallery pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["video", "image"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 750000 },
+        "thumbnailUrl": { "type": "string", "minLength": 0, "maxLength": 250000 },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kind", "title", "category", "description", "mediaUrl", "thumbnailUrl", "featured", "active", "updatedAt"]
+    },
+    "LiveFeed": {
+      "title": "Live Feed Update",
+      "description": "Real-time admin-broadcast update and custom attribute streamed via Firestore onSnapshot to all open clients.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspace": { "type": "string", "enum": ["farms", "value_added", "both"] },
+        "tab": { "type": "string", "enum": ["market", "schemes", "seeds_inputs", "foods_fssai", "loans", "weather", "news", "attributes"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "summary": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "source": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "sourceUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "state": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "priority": { "type": "string", "enum": ["normal", "important", "urgent"] },
+        "attrKey": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "attrValue": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "pinned": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspace", "tab", "title", "summary", "source", "sourceUrl", "state", "priority", "attrKey", "attrValue", "pinned", "active", "createdBy", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -139,6 +181,14 @@
     "/app_settings/{settingId}": {
       "schema": { "$ref": "#/entities/AppSettings" },
       "description": "Global site announcement and support contact configuration managed from the Admin Panel."
+    },
+    "/demo_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/DemoMedia" },
+      "description": "Admin-uploaded agriculture demo videos and demo images publicly readable when active."
+    },
+    "/live_feeds/{feedId}": {
+      "schema": { "$ref": "#/entities/LiveFeed" },
+      "description": "Real-time live feed updates and custom tab attributes streamed to all users and writable only by the sole verified admin."
     },
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },

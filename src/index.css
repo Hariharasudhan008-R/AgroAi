@@ -1,17 +1,19 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F7F9F7;
-  --color-forest-950: #0B2E19;
-  --color-forest-900: #14532D;
-  --color-forest-800: #166534;
-  --color-forest-700: #15803D;
-  --color-harvest-700: #B45309;
-  --color-harvest-600: #D97706;
+  --color-obsidian: #060e0b;
+  --color-pine-900: #0c1914;
+  --color-pine-800: #12241d;
+  --color-pine-700: #1d352b;
+  --color-gold-500: #e8a838;
+  --color-gold-600: #d19122;
+  --color-yield-400: #34d399;
+  --color-yield-700: #047857;
 }
 
 @layer base {
@@ -20,7 +22,22 @@
     font-family: var(--font-sans);
   }
 
-  h1, h2, h3, h4, .font-display {
+  body {
+    overflow-x: hidden;
+    background-color: #eef4f1;
+    color: #10241b;
+  }
+
+  html.dark body {
+    background-color: #060e0b;
+    color: #f1f7f4;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
   }
 
@@ -32,9 +49,2976 @@
     html {
       scroll-behavior: auto;
     }
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* ===== Liquid Glass Ambient Backdrop Orbs ===== */
+@keyframes glassDriftSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.06);
+  }
+}
+
+@keyframes glassDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) scale(1.08);
+  }
+}
+
+@keyframes liquidSheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.liquid-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(232, 168, 56, 0.19), transparent 42%),
+    radial-gradient(circle at 52% 88%, rgba(20, 184, 166, 0.2), transparent 48%),
+    linear-gradient(135deg, #ecf4f0 0%, #f5f7f3 48%, #e8f1ee 100%);
+}
+
+html.dark .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.2), transparent 46%),
+    radial-gradient(circle at 88% 15%, rgba(232, 168, 56, 0.15), transparent 44%),
+    radial-gradient(circle at 46% 90%, rgba(13, 148, 136, 0.18), transparent 48%),
+    linear-gradient(140deg, #040a08 0%, #07120e 45%, #0a1813 100%);
+}
+
+.liquid-orb-emerald {
+  position: absolute;
+  top: -120px;
+  left: -80px;
+  width: 480px;
+  height: 480px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.34), transparent 70%);
+  filter: blur(60px);
+  animation: glassDriftSlow 18s ease-in-out infinite;
+}
+
+.liquid-orb-gold {
+  position: absolute;
+  top: 6%;
+  right: -110px;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(232, 168, 56, 0.26), transparent 70%);
+  filter: blur(64px);
+  animation: glassDriftReverse 22s ease-in-out infinite;
+}
+
+.liquid-orb-teal {
+  position: absolute;
+  bottom: -140px;
+  left: 32%;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.25), transparent 72%);
+  filter: blur(72px);
+  animation: glassDriftSlow 26s ease-in-out infinite;
+}
+
+/* ===== Liquid Glass Surface Primitives ===== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.64);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(16, 36, 27, 0.04),
+    0 10px 30px -14px rgba(10, 32, 24, 0.14);
+}
+
+html.dark .glass-panel {
+  background: rgba(16, 32, 25, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 14px 36px -16px rgba(0, 0, 0, 0.62);
+}
+
+.glass-panel-strong {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 32px -12px rgba(10, 32, 24, 0.15);
+}
+
+html.dark .glass-panel-strong {
+  background: rgba(9, 20, 16, 0.72);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 40px -14px rgba(0, 0, 0, 0.72);
+}
+
+.glass-sub {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+html.dark .glass-sub {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.glass-hover {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(4, 120, 87, 0.42);
+}
+
+html.dark .glass-hover:hover {
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.glass-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-sheen:hover::after {
+  transform: translateX(260%) skewX(-18deg);
+}
+
+.glass-hero-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-hero-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.13),
+    transparent
+  );
+  animation: liquidSheen 9s ease-in-out infinite;
+}
+
+/* ===== Liquid Glass Ask AI Buttons & Bubbles ===== */
+.glass-ai-btn {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(220, 252, 238, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #0b3b29;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(4, 120, 87, 0.08),
+    0 10px 28px -12px rgba(4, 120, 87, 0.32);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.glass-ai-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(209, 250, 229, 0.72) 100%
+  );
+  border-color: rgba(4, 120, 87, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 14px 32px -12px rgba(4, 120, 87, 0.42);
+}
+
+html.dark .glass-ai-btn {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(52, 211, 153, 0.2) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ecfdf5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(52, 211, 153, 0.16),
+    0 14px 34px -14px rgba(0, 0, 0, 0.72),
+    0 0 24px -10px rgba(52, 211, 153, 0.35);
+}
+
+html.dark .glass-ai-btn:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(52, 211, 153, 0.3) 100%
+  );
+  border-color: rgba(52, 211, 153, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 16px 38px -12px rgba(0, 0, 0, 0.78),
+    0 0 28px -8px rgba(52, 211, 153, 0.48);
+}
+
+.glass-ai-bubble {
+  background: linear-gradient(
+    135deg,
+    rgba(4, 120, 87, 0.9) 0%,
+    rgba(13, 148, 136, 0.88) 100%
+  );
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 8px 20px -10px rgba(4, 120, 87, 0.42);
+}
+
+html.dark .glass-ai-bubble {
+  background: linear-gradient(
+    135deg,
+    rgba(52, 211, 153, 0.26) 0%,
+    rgba(20, 184, 166, 0.24) 100%
+  );
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #ecfdf5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 22px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Subtle scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.48);
+}
+
+/* ===== Liquid Glass Popover & Smooth Drag/Scroll ===== */
+@keyframes glassPopoverIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92);
+    filter: blur(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.01);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes glassItemRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes glassRimPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.glass-popover-in {
+  animation: glassPopoverIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom left;
+}
+
+.glass-lang-menu {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(220, 248, 236, 0.72) 55%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  backdrop-filter: blur(36px) saturate(215%);
+  -webkit-backdrop-filter: blur(36px) saturate(215%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(16, 185, 129, 0.14),
+    0 28px 60px -14px rgba(10, 32, 24, 0.34),
+    0 0 38px -10px rgba(16, 185, 129, 0.3);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-lang-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    transparent 38%,
+    rgba(52, 211, 153, 0.14) 100%
+  );
+  animation: glassRimPulse 4.5s ease-in-out infinite;
+}
+
+html.dark .glass-lang-menu {
+  background: linear-gradient(
+    155deg,
+    rgba(18, 46, 36, 0.66) 0%,
+    rgba(7, 22, 17, 0.72) 55%,
+    rgba(14, 38, 30, 0.68) 100%
+  );
+  border: 1px solid rgba(110, 231, 183, 0.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 0 rgba(52, 211, 153, 0.16),
+    0 30px 66px -14px rgba(0, 0, 0, 0.84),
+    0 0 42px -10px rgba(52, 211, 153, 0.36);
+}
+
+html.dark .glass-lang-menu::before {
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    transparent 42%,
+    rgba(52, 211, 153, 0.18) 100%
+  );
+}
+
+.glass-lang-menu[data-dragging="true"] {
+  transform: translate3d(0, -4px, 0) scale(1.015);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    0 34px 72px -12px rgba(0, 0, 0, 0.72),
+    0 0 48px -6px rgba(52, 211, 153, 0.46);
+}
+
+.glass-lang-item {
+  animation: glassItemRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.glass-lang-item:hover {
+  transform: translateX(3px) scale(1.015);
+}
+
+.glass-lang-item:active {
+  transform: scale(0.985);
+}
+
+.glass-scroll-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+}
+
+.glass-scroll {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  transition: max-height 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(52, 211, 153, 0.55) transparent;
+}
+
+.glass-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.glass-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 10px 0;
+}
+
+.glass-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(110, 231, 183, 0.75),
+    rgba(16, 185, 129, 0.48)
+  );
+  border-radius: 9999px;
+}
+
+.glass-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 231, 183, 0.92);
+}
+
+.glass-handle-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.38),
+    rgba(255, 255, 255, 0.9),
+    rgba(16, 185, 129, 0.38)
+  );
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.42);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+}
+
+/* ===== Botanical Luminous Glass Dashboard System ===== */
+.botanical-wave-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+html.dark .botanical-wave-svg {
+  opacity: 0.68;
+}
+
+.nav-item-active-glow {
+  background: linear-gradient(90deg, #0d6e47 0%, #10a35f 55%, #0e7c4d 100%);
+  color: #ffffff;
+  border: 1px solid rgba(167, 243, 208, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 22px -8px rgba(16, 185, 129, 0.55);
+}
+
+html.dark .nav-item-active-glow {
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.85) 0%, rgba(74, 222, 128, 0.72) 60%, rgba(16, 185, 129, 0.85) 100%);
+  color: #f8fffb;
+  border: 1px solid rgba(187, 247, 208, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 22px -4px rgba(74, 222, 128, 0.62);
+}
+
+.botanical-hero-frame {
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 20px 44px -18px rgba(6, 78, 59, 0.45);
+}
+
+html.dark .botanical-hero-frame {
+  border: 1px solid rgba(110, 231, 183, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 50px -16px rgba(0, 0, 0, 0.8),
+    0 0 28px -10px rgba(52, 211, 153, 0.38);
+}
+
+.cta-lime-glow {
+  background: linear-gradient(135deg, #d9f99d 0%, #a3e635 52%, #84cc16 100%);
+  color: #0b2416;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 26px -10px rgba(132, 204, 22, 0.65);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
+}
+
+.cta-lime-glow:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.kpi-glass-emerald {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 14px 30px -14px rgba(6, 78, 59, 0.4);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.kpi-glass-emerald:hover {
+  transform: translateY(-2px);
+  border-color: rgba(74, 222, 128, 0.72);
+}
+
+html.dark .kpi-glass-emerald {
+  border: 1px solid rgba(74, 222, 128, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 34px -14px rgba(0, 0, 0, 0.72),
+    0 0 22px -10px rgba(52, 211, 153, 0.32);
+}
+
+.kpi-glass-gold {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(245, 158, 11, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 30px -14px rgba(120, 53, 15, 0.4);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+
+.kpi-glass-gold:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.8);
+}
+
+html.dark .kpi-glass-gold {
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 34px -14px rgba(0, 0, 0, 0.72),
+    0 0 22px -10px rgba(245, 158, 11, 0.32);
+}
+
+.snapshot-glass-blue {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 14px 30px -14px rgba(3, 105, 161, 0.42);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+
+.snapshot-glass-blue:hover {
+  transform: translateY(-2px);
+  border-color: rgba(125, 211, 252, 0.82);
+}
+
+.structure-glass-indigo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #1b1742 0%, #241b56 50%, #10324c 100%);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 36px -16px rgba(15, 23, 42, 0.55);
+}
+
+html.dark .structure-glass-indigo {
+  background: linear-gradient(125deg, rgba(22, 18, 56, 0.9) 0%, rgba(36, 26, 86, 0.86) 52%, rgba(12, 46, 74, 0.9) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 40px -16px rgba(0, 0, 0, 0.78),
+    0 0 24px -10px rgba(99, 102, 241, 0.32);
+}
+
+.ask-ai-glow-btn {
+  background: linear-gradient(135deg, #10b981 0%, #4ade80 55%, #22c55e 100%);
+  color: #062113;
+  border: 1px solid rgba(220, 252, 231, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 26px -8px rgba(34, 197, 94, 0.6);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
+}
+
+.ask-ai-glow-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* ===== Global Liquid Glass Popups, Modals, Warnings & Map Windows ===== */
+@keyframes liquidBackdropIn {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@keyframes liquidPopupIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.liquid-select-option {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, color 140ms ease;
+}
+.liquid-select-option:active {
+  transform: scale(0.985);
+}
+
+@keyframes liquidToastIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 14px, 0) scale(0.94);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Every modal dialog backdrop across the entire website gets Liquid Glass blur */
+[role="dialog"] {
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(16, 185, 129, 0.16),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 82% 85%,
+      rgba(232, 168, 56, 0.12),
+      transparent 45%
+    ),
+    rgba(6, 20, 15, 0.42) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  animation: liquidBackdropIn 220ms ease-out forwards;
+}
+
+html.dark [role="dialog"] {
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(52, 211, 153, 0.14),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(232, 168, 56, 0.1),
+      transparent 46%
+    ),
+    rgba(2, 8, 6, 0.62) !important;
+}
+
+/* Every modal dialog surface across the entire website gets frosted Liquid Glass + spring pop-in */
+[role="dialog"] > * {
+  position: relative;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(232, 250, 241, 0.78) 52%,
+    rgba(255, 255, 255, 0.84) 100%
+  ) !important;
+  backdrop-filter: blur(36px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(16, 185, 129, 0.16),
+    0 32px 72px -16px rgba(6, 30, 21, 0.36),
+    0 0 42px -12px rgba(16, 185, 129, 0.28) !important;
+  animation: liquidPopupIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.dark [role="dialog"] > * {
+  background: linear-gradient(
+    148deg,
+    rgba(16, 40, 31, 0.78) 0%,
+    rgba(7, 20, 15, 0.84) 55%,
+    rgba(14, 34, 27, 0.8) 100%
+  ) !important;
+  border: 1px solid rgba(110, 231, 183, 0.32) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 0 rgba(52, 211, 153, 0.18),
+    0 34px 76px -14px rgba(0, 0, 0, 0.85),
+    0 0 48px -12px rgba(52, 211, 153, 0.34) !important;
+}
+
+/* Specular diagonal rim glow on dialog cards */
+[role="dialog"] > *::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    transparent 34%,
+    transparent 68%,
+    rgba(52, 211, 153, 0.12) 100%
+  );
+}
+
+html.dark [role="dialog"] > *::before {
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    transparent 36%,
+    transparent 68%,
+    rgba(52, 211, 153, 0.14) 100%
+  );
+}
+
+[role="dialog"] > * > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Floating popups (Ask AI panel, inline menus, permission cards) */
+.liquid-popup {
+  position: relative;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(230, 249, 240, 0.74) 55%,
+    rgba(255, 255, 255, 0.82) 100%
+  ) !important;
+  backdrop-filter: blur(34px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(16, 185, 129, 0.14),
+    0 28px 62px -14px rgba(8, 30, 22, 0.34),
+    0 0 36px -12px rgba(16, 185, 129, 0.28) !important;
+  animation: liquidPopupIn 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.dark .liquid-popup {
+  background: linear-gradient(
+    152deg,
+    rgba(16, 40, 31, 0.76) 0%,
+    rgba(7, 20, 15, 0.82) 55%,
+    rgba(13, 33, 26, 0.78) 100%
+  ) !important;
+  border: 1px solid rgba(110, 231, 183, 0.32) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1.5px 0 rgba(52, 211, 153, 0.16),
+    0 30px 66px -14px rgba(0, 0, 0, 0.84),
+    0 0 42px -12px rgba(52, 211, 153, 0.34) !important;
+}
+
+/* Liquid Glass Toast notification */
+.liquid-toast {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(220, 252, 236, 0.78) 100%
+  );
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: #062b1c;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 20px 44px -12px rgba(6, 40, 26, 0.34),
+    0 0 28px -8px rgba(16, 185, 129, 0.35);
+  animation: liquidToastIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.dark .liquid-toast {
+  background: linear-gradient(
+    135deg,
+    rgba(18, 48, 37, 0.82) 0%,
+    rgba(8, 24, 18, 0.86) 100%
+  );
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  color: #ecfdf5;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    0 22px 48px -12px rgba(0, 0, 0, 0.8),
+    0 0 32px -8px rgba(52, 211, 153, 0.42);
+}
+
+/* Liquid Glass Warning / Risk Callouts */
+.liquid-warning-high {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 241, 242, 0.78) 0%,
+    rgba(254, 205, 211, 0.62) 100%
+  );
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(244, 63, 94, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 10px 24px -10px rgba(225, 29, 72, 0.25);
+}
+
+html.dark .liquid-warning-high {
+  background: linear-gradient(
+    135deg,
+    rgba(76, 14, 28, 0.66) 0%,
+    rgba(127, 29, 45, 0.5) 100%
+  );
+  border: 1px solid rgba(251, 113, 133, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 28px -10px rgba(0, 0, 0, 0.68);
+}
+
+.liquid-warning-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 251, 235, 0.8) 0%,
+    rgba(254, 240, 138, 0.55) 100%
+  );
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(245, 158, 11, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 24px -10px rgba(217, 119, 6, 0.24);
+}
+
+html.dark .liquid-warning-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(69, 42, 10, 0.68) 0%,
+    rgba(120, 68, 14, 0.46) 100%
+  );
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 28px -10px rgba(0, 0, 0, 0.68);
+}
+
+/* Google Maps InfoWindow — true Liquid Glass override */
+.gm-style .gm-style-iw-c {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(224, 249, 238, 0.76) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    0 22px 48px -12px rgba(6, 36, 24, 0.36),
+    0 0 28px -10px rgba(16, 185, 129, 0.32) !important;
+  animation: liquidPopupIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  padding: 10px 12px 12px !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: auto !important;
+  background: transparent !important;
+}
+
+.gm-style .gm-style-iw-tc::after {
+  background: rgba(235, 250, 243, 0.88) !important;
+  box-shadow: -2px 2px 6px rgba(6, 36, 24, 0.14) !important;
+}
+
+.gm-style .gm-style-iw-chr {
+  padding: 0 !important;
+}
+
+html.dark .gm-style .gm-style-iw-c {
+  background: linear-gradient(
+    148deg,
+    rgba(16, 42, 32, 0.84) 0%,
+    rgba(7, 22, 16, 0.88) 100%
+  ) !important;
+  border: 1px solid rgba(110, 231, 183, 0.42) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.25),
+    0 24px 52px -12px rgba(0, 0, 0, 0.82),
+    0 0 34px -10px rgba(52, 211, 153, 0.38) !important;
+}
+
+html.dark .gm-style .gm-style-iw-tc::after {
+  background: rgba(11, 30, 22, 0.9) !important;
+}
+
+html.dark .gm-style .gm-style-iw-chr button span {
+  background-color: #d1fae5 !important;
+}
+
+/* Portal-rendered Liquid Glass dropdown list (replaces native OS <select> menus) */
+.liquid-select-menu {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(226, 249, 238, 0.82) 55%,
+    rgba(255, 255, 255, 0.86) 100%
+  );
+  backdrop-filter: blur(36px) saturate(215%);
+  -webkit-backdrop-filter: blur(36px) saturate(215%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(16, 185, 129, 0.16),
+    0 28px 60px -14px rgba(6, 30, 21, 0.34),
+    0 0 36px -10px rgba(16, 185, 129, 0.28);
+  animation: liquidPopupIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.dark .liquid-select-menu {
+  background: linear-gradient(
+    152deg,
+    rgba(16, 42, 32, 0.84) 0%,
+    rgba(6, 19, 14, 0.88) 55%,
+    rgba(12, 32, 24, 0.85) 100%
+  );
+  border: 1px solid rgba(110, 231, 183, 0.38);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1.5px 0 rgba(52, 211, 153, 0.18),
+    0 30px 64px -14px rgba(0, 0, 0, 0.86),
+    0 0 42px -10px rgba(52, 211, 153, 0.36);
+}
+
+/* ===== Low-End Mobile Performance Optimization ===== */
+@media (max-width: 768px) {
+  .liquid-orb-emerald,
+  .liquid-orb-gold,
+  .liquid-orb-teal {
+    animation: none;
+    filter: blur(42px);
+    opacity: 0.72;
+  }
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-sub,
+  .liquid-popup,
+  .liquid-select-menu,
+  .liquid-toast,
+  [role="dialog"] > * {
+    backdrop-filter: blur(14px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  }
+}
+/* ===== 10 Agriculture-Based Liquid Glass Themes ===== */
+/* 1. Paddy Emerald (default uses base styles above) */
+
+/* 2. Monsoon Sky */
+html[data-agri-theme="monsoon"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(20, 184, 166, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.18), transparent 48%),
+    linear-gradient(135deg, #e7f3fa 0%, #f1f7fb 48%, #e4f1f4 100%);
+}
+html.dark[data-agri-theme="monsoon"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(20, 184, 166, 0.18), transparent 44%),
+    radial-gradient(circle at 48% 88%, rgba(2, 132, 199, 0.2), transparent 48%),
+    linear-gradient(140deg, #030b12 0%, #071622 45%, #081c24 100%);
+}
+html[data-agri-theme="monsoon"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(14, 165, 233, 0.36), transparent 70%); }
+html[data-agri-theme="monsoon"] .liquid-orb-gold { background: radial-gradient(circle, rgba(45, 212, 191, 0.28), transparent 70%); }
+html[data-agri-theme="monsoon"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #0d9488 100%);
+  border-color: rgba(186, 230, 253, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px -8px rgba(14, 165, 233, 0.55);
+}
+
+/* 3. Golden Harvest */
+html[data-agri-theme="harvest"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.24), transparent 44%),
+    radial-gradient(circle at 88% 18%, rgba(234, 179, 8, 0.22), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.14), transparent 48%),
+    linear-gradient(135deg, #fbf6e8 0%, #f9f7ef 48%, #f2eedc 100%);
+}
+html.dark[data-agri-theme="harvest"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(217, 119, 6, 0.22), transparent 46%),
+    radial-gradient(circle at 88% 18%, rgba(234, 179, 8, 0.18), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(16, 185, 129, 0.12), transparent 48%),
+    linear-gradient(140deg, #100c05 0%, #1c1508 45%, #16180a 100%);
+}
+html[data-agri-theme="harvest"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(245, 158, 11, 0.34), transparent 70%); }
+html[data-agri-theme="harvest"] .liquid-orb-gold { background: radial-gradient(circle, rgba(234, 179, 8, 0.32), transparent 70%); }
+html[data-agri-theme="harvest"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #b45309 0%, #d97706 55%, #ca8a04 100%);
+  border-color: rgba(254, 240, 138, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px -8px rgba(217, 119, 6, 0.55);
+}
+
+/* 4. Red Soil (Terracotta) */
+html[data-agri-theme="terracotta"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(194, 65, 12, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18), transparent 42%),
+    radial-gradient(circle at 52% 90%, rgba(22, 163, 74, 0.12), transparent 48%),
+    linear-gradient(135deg, #f8efe9 0%, #faf5f1 48%, #f2e8e0 100%);
+}
+html.dark[data-agri-theme="terracotta"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(234, 88, 12, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.16), transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(22, 101, 52, 0.14), transparent 48%),
+    linear-gradient(140deg, #120906 0%, #1e0f0a 45%, #17120c 100%);
+}
+html[data-agri-theme="terracotta"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(234, 88, 12, 0.28), transparent 70%); }
+html[data-agri-theme="terracotta"] .liquid-orb-teal { background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 72%); }
+html[data-agri-theme="terracotta"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #9a3412 0%, #c2410c 55%, #b45309 100%);
+  border-color: rgba(254, 215, 170, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -8px rgba(194, 65, 12, 0.55);
+}
+
+/* 5. Saffron Spice */
+html[data-agri-theme="saffron"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(234, 88, 12, 0.22), transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(251, 191, 36, 0.24), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(249, 115, 22, 0.16), transparent 48%),
+    linear-gradient(135deg, #fcf2e6 0%, #fbf7ef 48%, #f8eedc 100%);
+}
+html.dark[data-agri-theme="saffron"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(234, 88, 12, 0.24), transparent 46%),
+    radial-gradient(circle at 88% 16%, rgba(251, 191, 36, 0.18), transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(194, 65, 12, 0.16), transparent 48%),
+    linear-gradient(140deg, #130a04 0%, #211107 45%, #1a1207 100%);
+}
+html[data-agri-theme="saffron"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(249, 115, 22, 0.32), transparent 70%); }
+html[data-agri-theme="saffron"] .liquid-orb-gold { background: radial-gradient(circle, rgba(251, 191, 36, 0.32), transparent 70%); }
+html[data-agri-theme="saffron"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #c2410c 0%, #ea580c 55%, #d97706 100%);
+  border-color: rgba(253, 230, 138, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(234, 88, 12, 0.58);
+}
+
+/* 6. Nilgiri Tea Mist */
+html[data-agri-theme="tea-mist"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(15, 118, 110, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(110, 231, 183, 0.22), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(20, 184, 166, 0.18), transparent 48%),
+    linear-gradient(135deg, #e7f3f1 0%, #f1f6f5 48%, #e4f0ec 100%);
+}
+html.dark[data-agri-theme="tea-mist"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(20, 184, 166, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(110, 231, 183, 0.14), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(15, 118, 110, 0.22), transparent 48%),
+    linear-gradient(140deg, #040c0c 0%, #071918 45%, #091d19 100%);
+}
+html[data-agri-theme="tea-mist"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(20, 184, 166, 0.34), transparent 70%); }
+html[data-agri-theme="tea-mist"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #115e59 0%, #0f766e 55%, #0d9488 100%);
+  border-color: rgba(153, 246, 228, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -8px rgba(15, 118, 110, 0.55);
+}
+
+/* 7. Cotton Morning */
+html[data-agri-theme="cotton-dew"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(59, 130, 246, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(148, 163, 184, 0.24), transparent 42%),
+    radial-gradient(circle at 52% 88%, rgba(56, 189, 248, 0.18), transparent 48%),
+    linear-gradient(135deg, #eef3fa 0%, #f5f7fa 48%, #e8eef6 100%);
+}
+html.dark[data-agri-theme="cotton-dew"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(59, 130, 246, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(148, 163, 184, 0.14), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(56, 189, 248, 0.16), transparent 48%),
+    linear-gradient(140deg, #060a12 0%, #0c1422 45%, #0f172a 100%);
+}
+html[data-agri-theme="cotton-dew"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%); }
+html[data-agri-theme="cotton-dew"] .liquid-orb-gold { background: radial-gradient(circle, rgba(148, 163, 184, 0.28), transparent 70%); }
+html[data-agri-theme="cotton-dew"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
+  border-color: rgba(191, 219, 254, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px -8px rgba(37, 99, 235, 0.55);
+}
+
+/* 8. Western Ghats Coffee */
+html[data-agri-theme="forest-coffee"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(21, 128, 61, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(161, 98, 7, 0.18), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(120, 53, 15, 0.14), transparent 48%),
+    linear-gradient(135deg, #ecf1eb 0%, #f4f5f0 48%, #ebe8df 100%);
+}
+html.dark[data-agri-theme="forest-coffee"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(22, 163, 74, 0.18), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(161, 98, 7, 0.18), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(120, 53, 15, 0.18), transparent 48%),
+    linear-gradient(140deg, #070b07 0%, #0f160d 45%, #16130b 100%);
+}
+html[data-agri-theme="forest-coffee"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.28), transparent 70%); }
+html[data-agri-theme="forest-coffee"] .liquid-orb-gold { background: radial-gradient(circle, rgba(161, 98, 7, 0.26), transparent 70%); }
+html[data-agri-theme="forest-coffee"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #166534 0%, #15803d 55%, #854d0e 100%);
+  border-color: rgba(187, 247, 208, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px -8px rgba(21, 128, 61, 0.52);
+}
+
+/* 9. Coastal Coconut */
+html[data-agri-theme="coconut-coast"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(8, 145, 178, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(34, 197, 94, 0.2), transparent 42%),
+    radial-gradient(circle at 52% 88%, rgba(6, 182, 212, 0.18), transparent 48%),
+    linear-gradient(135deg, #e5f5f7 0%, #f1f8f7 48%, #e4f4ee 100%);
+}
+html.dark[data-agri-theme="coconut-coast"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(34, 197, 94, 0.16), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(8, 145, 178, 0.2), transparent 48%),
+    linear-gradient(140deg, #030c0e 0%, #06181c 45%, #071d18 100%);
+}
+html[data-agri-theme="coconut-coast"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(6, 182, 212, 0.32), transparent 70%); }
+html[data-agri-theme="coconut-coast"] .liquid-orb-gold { background: radial-gradient(circle, rgba(34, 197, 94, 0.28), transparent 70%); }
+html[data-agri-theme="coconut-coast"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0e7490 0%, #0891b2 55%, #16a34a 100%);
+  border-color: rgba(165, 243, 252, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(8, 145, 178, 0.55);
+}
+
+/* 10. Sunrise Millet */
+html[data-agri-theme="sunrise-millet"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(190, 24, 93, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(244, 63, 94, 0.14), transparent 48%),
+    linear-gradient(135deg, #f9eef2 0%, #fbf5f2 48%, #f7ece4 100%);
+}
+html.dark[data-agri-theme="sunrise-millet"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(219, 39, 119, 0.18), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(190, 24, 93, 0.16), transparent 48%),
+    linear-gradient(140deg, #12060b 0%, #1d0c13 45%, #1a110b 100%);
+}
+html[data-agri-theme="sunrise-millet"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(219, 39, 119, 0.28), transparent 70%); }
+html[data-agri-theme="sunrise-millet"] .liquid-orb-gold { background: radial-gradient(circle, rgba(245, 158, 11, 0.28), transparent 70%); }
+html[data-agri-theme="sunrise-millet"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #9d174d 0%, #be185d 55%, #d97706 100%);
+  border-color: rgba(251, 207, 232, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(190, 24, 93, 0.52);
+}
+
+/* ===== 20 Additional Themes: Core (3), Agriculture (8), Anime (9) ===== */
+
+/* 11. Default (Balanced AgriProfit Glass) */
+html[data-agri-theme="default"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(20, 184, 166, 0.12), transparent 48%),
+    linear-gradient(135deg, #f3f7f5 0%, #f8faf9 50%, #eef4f1 100%);
+}
+html.dark[data-agri-theme="default"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.16), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.12), transparent 44%),
+    radial-gradient(circle at 48% 90%, rgba(15, 118, 110, 0.14), transparent 48%),
+    linear-gradient(140deg, #07100c 0%, #0d1b15 48%, #0a1712 100%);
+}
+html[data-agri-theme="default"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 70%); }
+html[data-agri-theme="default"] .liquid-orb-gold { background: radial-gradient(circle, rgba(52, 211, 153, 0.2), transparent 70%); }
+html[data-agri-theme="default"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #047857 0%, #059669 55%, #10b981 100%);
+  border-color: rgba(167, 243, 208, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(5, 150, 105, 0.52);
+}
+
+/* 12. Classic (Timeless Ivory, Navy & Brass) */
+html[data-agri-theme="classic"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(30, 58, 95, 0.14), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(184, 134, 11, 0.14), transparent 42%),
+    linear-gradient(135deg, #f6f3eb 0%, #faf8f2 50%, #eeeadf 100%);
+}
+html.dark[data-agri-theme="classic"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(30, 58, 95, 0.34), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(184, 134, 11, 0.16), transparent 44%),
+    linear-gradient(140deg, #0a0d14 0%, #111827 48%, #18140e 100%);
+}
+html[data-agri-theme="classic"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(30, 58, 95, 0.28), transparent 70%); }
+html[data-agri-theme="classic"] .liquid-orb-gold { background: radial-gradient(circle, rgba(184, 134, 11, 0.24), transparent 70%); }
+html[data-agri-theme="classic"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #1e3a5f 0%, #2b4c7e 60%, #92670b 100%);
+  border-color: rgba(253, 230, 138, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px -8px rgba(30, 58, 95, 0.54);
+}
+
+/* 13. Normal (Clean Minimal Neutral Slate) */
+html[data-agri-theme="normal"] .liquid-canvas {
+  background: linear-gradient(135deg, #f1f5f9 0%, #f8fafc 50%, #e2e8f0 100%);
+}
+html.dark[data-agri-theme="normal"] .liquid-canvas {
+  background: linear-gradient(140deg, #090d14 0%, #0f172a 50%, #111827 100%);
+}
+html[data-agri-theme="normal"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(100, 116, 139, 0.2), transparent 70%); }
+html[data-agri-theme="normal"] .liquid-orb-gold { background: radial-gradient(circle, rgba(148, 163, 184, 0.16), transparent 70%); }
+html[data-agri-theme="normal"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #334155 0%, #475569 60%, #64748b 100%);
+  border-color: rgba(226, 232, 240, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -8px rgba(51, 65, 85, 0.5);
+}
+
+/* 14. Bamboo Grove */
+html[data-agri-theme="bamboo-grove"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(22, 163, 74, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(132, 204, 22, 0.2), transparent 42%),
+    linear-gradient(135deg, #eaf5e8 0%, #f4f8f1 50%, #e4f2e2 100%);
+}
+html.dark[data-agri-theme="bamboo-grove"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(22, 163, 74, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(132, 204, 22, 0.14), transparent 44%),
+    linear-gradient(140deg, #050d06 0%, #0a1a0d 48%, #0f1c0c 100%);
+}
+html[data-agri-theme="bamboo-grove"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.32), transparent 70%); }
+html[data-agri-theme="bamboo-grove"] .liquid-orb-gold { background: radial-gradient(circle, rgba(132, 204, 22, 0.26), transparent 70%); }
+html[data-agri-theme="bamboo-grove"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #166534 0%, #16a34a 55%, #65a30d 100%);
+  border-color: rgba(217, 249, 157, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -8px rgba(22, 163, 74, 0.52);
+}
+
+/* 15. Lavender Valley */
+html[data-agri-theme="lavender-valley"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(124, 58, 237, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(167, 139, 250, 0.22), transparent 42%),
+    linear-gradient(135deg, #f3eefc 0%, #f8f5fc 50%, #ece7f7 100%);
+}
+html.dark[data-agri-theme="lavender-valley"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(124, 58, 237, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(167, 139, 250, 0.16), transparent 44%),
+    linear-gradient(140deg, #0b0714 0%, #150e26 48%, #101220 100%);
+}
+html[data-agri-theme="lavender-valley"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(124, 58, 237, 0.32), transparent 70%); }
+html[data-agri-theme="lavender-valley"] .liquid-orb-gold { background: radial-gradient(circle, rgba(167, 139, 250, 0.26), transparent 70%); }
+html[data-agri-theme="lavender-valley"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 55%, #8b5cf6 100%);
+  border-color: rgba(221, 214, 254, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(124, 58, 237, 0.55);
+}
+
+/* 16. Sunflower Field */
+html[data-agri-theme="sunflower-field"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.26), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(14, 165, 233, 0.16), transparent 42%),
+    linear-gradient(135deg, #fdf9e3 0%, #fcfaf0 50%, #f5f2da 100%);
+}
+html.dark[data-agri-theme="sunflower-field"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(202, 138, 4, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(14, 165, 233, 0.14), transparent 44%),
+    linear-gradient(140deg, #110e04 0%, #1c1708 48%, #14160d 100%);
+}
+html[data-agri-theme="sunflower-field"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(250, 204, 21, 0.32), transparent 70%); }
+html[data-agri-theme="sunflower-field"] .liquid-orb-gold { background: radial-gradient(circle, rgba(202, 138, 4, 0.28), transparent 70%); }
+html[data-agri-theme="sunflower-field"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #a16207 0%, #ca8a04 55%, #eab308 100%);
+  border-color: rgba(254, 249, 195, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(202, 138, 4, 0.52);
+}
+
+/* 17. Mango Orchard */
+html[data-agri-theme="mango-orchard"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(245, 158, 11, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(22, 163, 74, 0.2), transparent 42%),
+    linear-gradient(135deg, #fbf4e4 0%, #f7f8ee 50%, #e9f2e1 100%);
+}
+html.dark[data-agri-theme="mango-orchard"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(245, 158, 11, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(22, 163, 74, 0.18), transparent 44%),
+    linear-gradient(140deg, #100d05 0%, #171609 48%, #0a180d 100%);
+}
+html[data-agri-theme="mango-orchard"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(245, 158, 11, 0.32), transparent 70%); }
+html[data-agri-theme="mango-orchard"] .liquid-orb-gold { background: radial-gradient(circle, rgba(22, 163, 74, 0.26), transparent 70%); }
+html[data-agri-theme="mango-orchard"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #d97706 0%, #ea580c 45%, #15803d 100%);
+  border-color: rgba(254, 243, 199, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(217, 119, 6, 0.52);
+}
+
+/* 18. Sandalwood Earth */
+html[data-agri-theme="sandalwood"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(146, 64, 14, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(101, 163, 13, 0.16), transparent 42%),
+    linear-gradient(135deg, #f5eee4 0%, #f7f4ec 50%, #ede8db 100%);
+}
+html.dark[data-agri-theme="sandalwood"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(146, 64, 14, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(101, 163, 13, 0.14), transparent 44%),
+    linear-gradient(140deg, #100b06 0%, #1c130b 48%, #15160c 100%);
+}
+html[data-agri-theme="sandalwood"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(146, 64, 14, 0.28), transparent 70%); }
+html[data-agri-theme="sandalwood"] .liquid-orb-gold { background: radial-gradient(circle, rgba(101, 163, 13, 0.24), transparent 70%); }
+html[data-agri-theme="sandalwood"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #78350f 0%, #92400e 55%, #4d7c0f 100%);
+  border-color: rgba(253, 230, 138, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px -8px rgba(146, 64, 14, 0.52);
+}
+
+/* 19. Pepper Vine */
+html[data-agri-theme="pepper-vine"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(63, 98, 18, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.18), transparent 42%),
+    linear-gradient(135deg, #ecf1e3 0%, #f4f7ef 50%, #e6eedc 100%);
+}
+html.dark[data-agri-theme="pepper-vine"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(77, 124, 15, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.12), transparent 44%),
+    linear-gradient(140deg, #070b04 0%, #101909 48%, #131c0b 100%);
+}
+html[data-agri-theme="pepper-vine"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(77, 124, 15, 0.3), transparent 70%); }
+html[data-agri-theme="pepper-vine"] .liquid-orb-gold { background: radial-gradient(circle, rgba(163, 230, 53, 0.24), transparent 70%); }
+html[data-agri-theme="pepper-vine"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #365314 0%, #3f6212 55%, #65a30d 100%);
+  border-color: rgba(217, 249, 157, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px -8px rgba(63, 98, 18, 0.54);
+}
+
+/* 20. Lotus Pond */
+html[data-agri-theme="lotus-pond"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(219, 39, 119, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.22), transparent 42%),
+    linear-gradient(135deg, #f8eef4 0%, #f1f8f7 50%, #e4f3f0 100%);
+}
+html.dark[data-agri-theme="lotus-pond"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(219, 39, 119, 0.2), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.18), transparent 44%),
+    linear-gradient(140deg, #10070e 0%, #0d1a19 50%, #091716 100%);
+}
+html[data-agri-theme="lotus-pond"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(219, 39, 119, 0.26), transparent 70%); }
+html[data-agri-theme="lotus-pond"] .liquid-orb-gold { background: radial-gradient(circle, rgba(20, 184, 166, 0.28), transparent 70%); }
+html[data-agri-theme="lotus-pond"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #be185d 0%, #db2777 50%, #0d9488 100%);
+  border-color: rgba(251, 207, 232, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(219, 39, 119, 0.52);
+}
+
+/* 21. Thar Date Palm */
+html[data-agri-theme="desert-dates"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(180, 83, 9, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(13, 148, 136, 0.18), transparent 42%),
+    linear-gradient(135deg, #f9f0e3 0%, #faf6ee 50%, #eaf2ef 100%);
+}
+html.dark[data-agri-theme="desert-dates"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(180, 83, 9, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(13, 148, 136, 0.16), transparent 44%),
+    linear-gradient(140deg, #130b05 0%, #1c130a 48%, #091716 100%);
+}
+html[data-agri-theme="desert-dates"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(180, 83, 9, 0.28), transparent 70%); }
+html[data-agri-theme="desert-dates"] .liquid-orb-gold { background: radial-gradient(circle, rgba(13, 148, 136, 0.24), transparent 70%); }
+html[data-agri-theme="desert-dates"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #92400e 0%, #b45309 50%, #0f766e 100%);
+  border-color: rgba(254, 215, 170, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -8px rgba(180, 83, 9, 0.52);
+}
+
+/* 22. Sakura Breeze (Anime) */
+html[data-agri-theme="sakura-breeze"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.22), transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(244, 114, 182, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(125, 211, 252, 0.18), transparent 48%),
+    linear-gradient(135deg, #fdf0f6 0%, #fbf5f9 50%, #eef5fc 100%);
+}
+html.dark[data-agri-theme="sakura-breeze"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.24), transparent 46%),
+    radial-gradient(circle at 88% 16%, rgba(249, 168, 212, 0.14), transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.14), transparent 48%),
+    linear-gradient(140deg, #140710 0%, #200d19 48%, #0e1320 100%);
+}
+html[data-agri-theme="sakura-breeze"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(236, 72, 153, 0.34), transparent 70%); }
+html[data-agri-theme="sakura-breeze"] .liquid-orb-gold { background: radial-gradient(circle, rgba(249, 168, 212, 0.28), transparent 70%); }
+html[data-agri-theme="sakura-breeze"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #be185d 0%, #ec4899 55%, #f472b6 100%);
+  border-color: rgba(252, 231, 243, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 22px -8px rgba(236, 72, 153, 0.56);
+}
+
+/* 23. Matcha Meadow (Anime) */
+html[data-agri-theme="matcha-meadow"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(77, 124, 15, 0.18), transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(134, 239, 172, 0.24), transparent 42%),
+    linear-gradient(135deg, #eef6e7 0%, #f8faf3 50%, #e7f6ea 100%);
+}
+html.dark[data-agri-theme="matcha-meadow"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(77, 124, 15, 0.22), transparent 46%),
+    radial-gradient(circle at 88% 16%, rgba(74, 222, 128, 0.14), transparent 44%),
+    linear-gradient(140deg, #070d06 0%, #0f1a0d 48%, #0a1b12 100%);
+}
+html[data-agri-theme="matcha-meadow"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(134, 239, 172, 0.3), transparent 70%); }
+html[data-agri-theme="matcha-meadow"] .liquid-orb-gold { background: radial-gradient(circle, rgba(101, 163, 13, 0.24), transparent 70%); }
+html[data-agri-theme="matcha-meadow"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #3f6212 0%, #4d7c0f 55%, #16a34a 100%);
+  border-color: rgba(187, 247, 208, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(77, 124, 15, 0.52);
+}
+
+/* 24. Cyber Tokyo (Anime) */
+html[data-agri-theme="cyber-tokyo"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(232, 121, 249, 0.2), transparent 42%),
+    linear-gradient(135deg, #e7f6fa 0%, #f4effa 50%, #f8eaf7 100%);
+}
+html.dark[data-agri-theme="cyber-tokyo"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(232, 121, 249, 0.24), transparent 44%),
+    linear-gradient(140deg, #050814 0%, #0d0f24 48%, #180a22 100%);
+}
+html[data-agri-theme="cyber-tokyo"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(6, 182, 212, 0.38), transparent 70%); }
+html[data-agri-theme="cyber-tokyo"] .liquid-orb-gold { background: radial-gradient(circle, rgba(232, 121, 249, 0.32), transparent 70%); }
+html[data-agri-theme="cyber-tokyo"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0891b2 0%, #06b6d4 45%, #c026d3 100%);
+  border-color: rgba(245, 208, 254, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px -8px rgba(192, 38, 211, 0.56);
+}
+
+/* 25. Ocean Shonen (Anime) */
+html[data-agri-theme="ocean-shonen"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.18), transparent 42%),
+    linear-gradient(135deg, #e8f1fc 0%, #f3f6fc 50%, #fbf1ea 100%);
+}
+html.dark[data-agri-theme="ocean-shonen"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.18), transparent 44%),
+    linear-gradient(140deg, #050a18 0%, #09152e 48%, #1a110b 100%);
+}
+html[data-agri-theme="ocean-shonen"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(37, 99, 235, 0.34), transparent 70%); }
+html[data-agri-theme="ocean-shonen"] .liquid-orb-gold { background: radial-gradient(circle, rgba(249, 115, 22, 0.28), transparent 70%); }
+html[data-agri-theme="ocean-shonen"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 55%, #ea580c 100%);
+  border-color: rgba(191, 219, 254, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(37, 99, 235, 0.56);
+}
+
+/* 26. Moon Crystal (Anime) */
+html[data-agri-theme="moon-crystal"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(99, 102, 241, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(192, 132, 252, 0.22), transparent 42%),
+    linear-gradient(135deg, #eceffd 0%, #f5f2fc 50%, #f0eafa 100%);
+}
+html.dark[data-agri-theme="moon-crystal"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(99, 102, 241, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(192, 132, 252, 0.2), transparent 44%),
+    linear-gradient(140deg, #070718 0%, #100e2b 48%, #160e29 100%);
+}
+html[data-agri-theme="moon-crystal"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(99, 102, 241, 0.34), transparent 70%); }
+html[data-agri-theme="moon-crystal"] .liquid-orb-gold { background: radial-gradient(circle, rgba(192, 132, 252, 0.28), transparent 70%); }
+html[data-agri-theme="moon-crystal"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #4338ca 0%, #6366f1 55%, #9333ea 100%);
+  border-color: rgba(224, 231, 255, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(99, 102, 241, 0.56);
+}
+
+/* 27. Flame Spirit (Anime) */
+html[data-agri-theme="flame-spirit"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(220, 38, 38, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(251, 191, 36, 0.22), transparent 42%),
+    linear-gradient(135deg, #fbecec 0%, #fcf4ec 50%, #f9eedc 100%);
+}
+html.dark[data-agri-theme="flame-spirit"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(220, 38, 38, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(251, 191, 36, 0.18), transparent 44%),
+    linear-gradient(140deg, #140606 0%, #240c0a 48%, #1e1307 100%);
+}
+html[data-agri-theme="flame-spirit"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(220, 38, 38, 0.32), transparent 70%); }
+html[data-agri-theme="flame-spirit"] .liquid-orb-gold { background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%); }
+html[data-agri-theme="flame-spirit"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #d97706 100%);
+  border-color: rgba(254, 202, 202, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(220, 38, 38, 0.56);
+}
+
+/* 28. Spirit Lantern (Anime) */
+html[data-agri-theme="spirit-lantern"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(67, 56, 202, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(251, 146, 60, 0.22), transparent 42%),
+    linear-gradient(135deg, #eceefb 0%, #f7f3f0 50%, #fbf0e4 100%);
+}
+html.dark[data-agri-theme="spirit-lantern"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(67, 56, 202, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(251, 146, 60, 0.2), transparent 44%),
+    linear-gradient(140deg, #070717 0%, #120f2a 48%, #21120a 100%);
+}
+html[data-agri-theme="spirit-lantern"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(67, 56, 202, 0.34), transparent 70%); }
+html[data-agri-theme="spirit-lantern"] .liquid-orb-gold { background: radial-gradient(circle, rgba(251, 146, 60, 0.3), transparent 70%); }
+html[data-agri-theme="spirit-lantern"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #3730a3 0%, #4338ca 50%, #ea580c 100%);
+  border-color: rgba(254, 215, 170, 0.76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px -8px rgba(67, 56, 202, 0.56);
+}
+
+/* 29. Sky Castle (Anime) */
+html[data-agri-theme="sky-castle"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(2, 132, 199, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(250, 204, 21, 0.2), transparent 42%),
+    linear-gradient(135deg, #e7f4fb 0%, #f5f9fc 50%, #f9f6e7 100%);
+}
+html.dark[data-agri-theme="sky-castle"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(2, 132, 199, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(250, 204, 21, 0.16), transparent 44%),
+    linear-gradient(140deg, #040d17 0%, #091a2c 48%, #16150a 100%);
+}
+html[data-agri-theme="sky-castle"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(2, 132, 199, 0.34), transparent 70%); }
+html[data-agri-theme="sky-castle"] .liquid-orb-gold { background: radial-gradient(circle, rgba(250, 204, 21, 0.26), transparent 70%); }
+html[data-agri-theme="sky-castle"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #ca8a04 100%);
+  border-color: rgba(186, 230, 253, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -8px rgba(2, 132, 199, 0.54);
+}
+
+/* 30. Aurora Shinobi (Anime) */
+html[data-agri-theme="aurora-shinobi"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(15, 23, 42, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(45, 212, 191, 0.22), transparent 42%),
+    linear-gradient(135deg, #e7eef4 0%, #f0f7f6 50%, #e1f4f0 100%);
+}
+html.dark[data-agri-theme="aurora-shinobi"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(45, 212, 191, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.18), transparent 44%),
+    linear-gradient(140deg, #030711 0%, #071321 48%, #071e1c 100%);
+}
+html[data-agri-theme="aurora-shinobi"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(45, 212, 191, 0.34), transparent 70%); }
+html[data-agri-theme="aurora-shinobi"] .liquid-orb-gold { background: radial-gradient(circle, rgba(56, 189, 248, 0.26), transparent 70%); }
+html[data-agri-theme="aurora-shinobi"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0f172a 0%, #115e59 55%, #0d9488 100%);
+  border-color: rgba(153, 246, 228, 0.74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px -8px rgba(13, 148, 136, 0.56);
+}
+
+/* ---- Signature Anime & Nature Theme Animations (GPU-only, respects reduced motion) ---- */
+@keyframes animeChakraPulse {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.14); opacity: 1; }
+}
+@keyframes animeDomainRing {
+  0% { transform: translate(-50%, -50%) scale(0.92) rotate(0deg); opacity: 0.38; }
+  50% { transform: translate(-50%, -50%) scale(1.08) rotate(180deg); opacity: 0.65; }
+  100% { transform: translate(-50%, -50%) scale(0.92) rotate(360deg); opacity: 0.38; }
+}
+@keyframes animeShadowBreathe {
+  0%, 100% { opacity: 0.24; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.06); }
+}
+@keyframes animeSlashDrift {
+  0% { transform: translate3d(-12%, -8%, 0) rotate(-18deg); opacity: 0.28; }
+  50% { transform: translate3d(8%, 6%, 0) rotate(-14deg); opacity: 0.58; }
+  100% { transform: translate3d(-12%, -8%, 0) rotate(-18deg); opacity: 0.28; }
+}
+@keyframes animeManaRise {
+  0%, 100% { transform: translate3d(0, 22px, 0) scale(0.98); opacity: 0.42; }
+  50% { transform: translate3d(0, -28px, 0) scale(1.1); opacity: 0.78; }
+}
+@keyframes animeMistFlow {
+  0%, 100% { transform: translate3d(-24px, 0, 0); opacity: 0.4; }
+  50% { transform: translate3d(24px, -12px, 0); opacity: 0.7; }
+}
+
+/* 31. Cardamom Hills (Agriculture) */
+html[data-agri-theme="cardamom-hills"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(4, 120, 87, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.16), transparent 42%),
+    linear-gradient(135deg, #e7f6f0 0%, #f2f7f2 50%, #f8f2e4 100%);
+}
+html.dark[data-agri-theme="cardamom-hills"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.15), transparent 44%),
+    linear-gradient(140deg, #041510 0%, #0a241c 50%, #1c160a 100%);
+}
+html[data-agri-theme="cardamom-hills"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(4, 120, 87, 0.34), transparent 70%); }
+html[data-agri-theme="cardamom-hills"] .liquid-orb-gold { background: radial-gradient(circle, rgba(217, 119, 6, 0.26), transparent 70%); }
+html[data-agri-theme="cardamom-hills"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #065f46 0%, #047857 55%, #b45309 100%);
+  border-color: rgba(167, 243, 208, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(4, 120, 87, 0.52);
+}
+
+/* 32. Ruby Orchard / Pomegranate (Agriculture) */
+html[data-agri-theme="pomegranate-ruby"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(159, 18, 57, 0.2), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(22, 163, 74, 0.18), transparent 42%),
+    linear-gradient(135deg, #faeaee 0%, #f7f3f3 50%, #eaf6ee 100%);
+}
+html.dark[data-agri-theme="pomegranate-ruby"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(225, 29, 72, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(22, 163, 74, 0.16), transparent 44%),
+    linear-gradient(140deg, #1b070e 0%, #1c1015 50%, #081c11 100%);
+}
+html[data-agri-theme="pomegranate-ruby"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(190, 18, 60, 0.3), transparent 70%); }
+html[data-agri-theme="pomegranate-ruby"] .liquid-orb-gold { background: radial-gradient(circle, rgba(22, 163, 74, 0.26), transparent 70%); }
+html[data-agri-theme="pomegranate-ruby"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #881337 0%, #be123c 55%, #15803d 100%);
+  border-color: rgba(254, 205, 211, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px -8px rgba(159, 18, 57, 0.52);
+}
+
+/* 33. Naruto Chakra (Animated Anime: Orange Sage + Rasengan Blue) */
+html[data-agri-theme="naruto-chakra"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(249, 115, 22, 0.28), transparent 44%),
+    radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.28), transparent 44%),
+    linear-gradient(135deg, #fff1e6 0%, #f7f7f4 50%, #e6f6ff 100%);
+}
+html.dark[data-agri-theme="naruto-chakra"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(249, 115, 22, 0.32), transparent 46%),
+    radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.28), transparent 44%),
+    linear-gradient(140deg, #160a03 0%, #0d1624 52%, #041928 100%);
+}
+html[data-agri-theme="naruto-chakra"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(249, 115, 22, 0.44), transparent 68%); }
+html[data-agri-theme="naruto-chakra"] .liquid-orb-gold { background: radial-gradient(circle, rgba(56, 189, 248, 0.4), transparent 68%); }
+html[data-agri-theme="naruto-chakra"] .liquid-orb-teal { background: radial-gradient(circle, rgba(250, 204, 21, 0.26), transparent 72%); }
+html[data-agri-theme="naruto-chakra"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #ea580c 0%, #f97316 52%, #0284c7 100%);
+  border-color: rgba(254, 215, 170, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 8px 24px -6px rgba(249, 115, 22, 0.58);
+}
+
+/* 34. Jujutsu Kaisen (Animated Anime: Domain Violet + Cursed Crimson) */
+html[data-agri-theme="jujutsu-domain"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 18% 16%, rgba(124, 58, 237, 0.24), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(239, 68, 68, 0.2), transparent 42%),
+    linear-gradient(135deg, #efeafa 0%, #f5f2f9 50%, #fceaea 100%);
+}
+html.dark[data-agri-theme="jujutsu-domain"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 18% 16%, rgba(124, 58, 237, 0.36), transparent 48%),
+    radial-gradient(circle at 82% 20%, rgba(239, 68, 68, 0.28), transparent 46%),
+    linear-gradient(140deg, #070314 0%, #150929 52%, #1d0710 100%);
+}
+html[data-agri-theme="jujutsu-domain"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(139, 92, 246, 0.46), transparent 68%); }
+html[data-agri-theme="jujutsu-domain"] .liquid-orb-gold { background: radial-gradient(circle, rgba(239, 68, 68, 0.36), transparent 68%); }
+html[data-agri-theme="jujutsu-domain"] .liquid-orb-teal { background: radial-gradient(circle, rgba(59, 130, 246, 0.28), transparent 72%); }
+html[data-agri-theme="jujutsu-domain"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #5b21b6 0%, #7c3aed 52%, #dc2626 100%);
+  border-color: rgba(221, 214, 254, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px -6px rgba(124, 58, 237, 0.6);
+}
+
+/* 35. Death Note (Animated Anime: Obsidian Noir + Crimson Apple) */
+html[data-agri-theme="death-note"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(24, 24, 27, 0.16), transparent 44%),
+    radial-gradient(circle at 85% 22%, rgba(220, 38, 38, 0.2), transparent 42%),
+    linear-gradient(135deg, #ececee 0%, #f4f4f5 52%, #f8eaea 100%);
+}
+html.dark[data-agri-theme="death-note"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.22), transparent 44%),
+    radial-gradient(circle at 85% 82%, rgba(185, 28, 28, 0.2), transparent 46%),
+    linear-gradient(140deg, #050506 0%, #0e0e11 52%, #190708 100%);
+}
+html[data-agri-theme="death-note"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(220, 38, 38, 0.34), transparent 70%); }
+html[data-agri-theme="death-note"] .liquid-orb-gold { background: radial-gradient(circle, rgba(161, 161, 170, 0.22), transparent 72%); }
+html[data-agri-theme="death-note"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #18181b 0%, #3f1519 52%, #b91c1c 100%);
+  border-color: rgba(254, 202, 202, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 24px -6px rgba(220, 38, 38, 0.56);
+}
+
+/* 36. Black Clover (Animated Anime: Anti-Magic Emerald + Grimoire Gold) */
+html[data-agri-theme="black-clover"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(17, 24, 39, 0.16), transparent 42%),
+    radial-gradient(circle at 84% 18%, rgba(16, 185, 129, 0.24), transparent 44%),
+    linear-gradient(135deg, #e7ebe9 0%, #f1f6f3 50%, #e5f7ee 100%);
+}
+html.dark[data-agri-theme="black-clover"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.26), transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(234, 179, 8, 0.16), transparent 44%),
+    linear-gradient(140deg, #040607 0%, #091410 52%, #071e15 100%);
+}
+html[data-agri-theme="black-clover"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent 68%); }
+html[data-agri-theme="black-clover"] .liquid-orb-gold { background: radial-gradient(circle, rgba(234, 179, 8, 0.28), transparent 70%); }
+html[data-agri-theme="black-clover"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #090d0c 0%, #065f46 54%, #10b981 100%);
+  border-color: rgba(167, 243, 208, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 24px -6px rgba(16, 185, 129, 0.56);
+}
+
+/* 37. Solo Leveling (Animated Anime: Shadow Monarch Cobalt + Mana Purple) */
+html[data-agri-theme="solo-leveling"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(29, 78, 216, 0.24), transparent 44%),
+    radial-gradient(circle at 84% 20%, rgba(168, 85, 247, 0.22), transparent 44%),
+    linear-gradient(135deg, #e7efff 0%, #f1f0fb 50%, #f3e8ff 100%);
+}
+html.dark[data-agri-theme="solo-leveling"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(37, 99, 235, 0.34), transparent 48%),
+    radial-gradient(circle at 84% 20%, rgba(168, 85, 247, 0.3), transparent 46%),
+    linear-gradient(140deg, #020512 0%, #091334 52%, #170830 100%);
+}
+html[data-agri-theme="solo-leveling"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(59, 130, 246, 0.44), transparent 68%); }
+html[data-agri-theme="solo-leveling"] .liquid-orb-gold { background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent 68%); }
+html[data-agri-theme="solo-leveling"] .liquid-orb-teal { background: radial-gradient(circle, rgba(34, 211, 238, 0.3), transparent 72%); }
+html[data-agri-theme="solo-leveling"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 52%, #9333ea 100%);
+  border-color: rgba(191, 219, 254, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 8px 26px -6px rgba(59, 130, 246, 0.62);
+}
+
+/* 38. Demon Slayer (Animated Anime: Water Breathing Teal + Sun Flame) */
+html[data-agri-theme="demon-slayer"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(15, 118, 110, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.2), transparent 44%),
+    linear-gradient(135deg, #e5f5f3 0%, #f4f7f5 50%, #fdf0e6 100%);
+}
+html.dark[data-agri-theme="demon-slayer"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.24), transparent 44%),
+    linear-gradient(140deg, #041414 0%, #0b2220 50%, #201007 100%);
+}
+html[data-agri-theme="demon-slayer"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(20, 184, 166, 0.38), transparent 68%); }
+html[data-agri-theme="demon-slayer"] .liquid-orb-gold { background: radial-gradient(circle, rgba(249, 115, 22, 0.32), transparent 68%); }
+html[data-agri-theme="demon-slayer"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0f766e 0%, #0d9488 52%, #ea580c 100%);
+  border-color: rgba(153, 246, 228, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 24px -6px rgba(15, 118, 110, 0.54);
+}
+
+/* 39. Grand Line / One Piece (Animated Anime: Ocean Azure + Straw-Hat Crimson/Gold) */
+html[data-agri-theme="one-piece"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(2, 132, 199, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(239, 68, 68, 0.16), transparent 42%),
+    linear-gradient(135deg, #e4f3fc 0%, #f5f9fc 50%, #fdf6e3 100%);
+}
+html.dark[data-agri-theme="one-piece"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(239, 68, 68, 0.2), transparent 44%),
+    linear-gradient(140deg, #03101d 0%, #071e35 50%, #1d1508 100%);
+}
+html[data-agri-theme="one-piece"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(14, 165, 233, 0.38), transparent 68%); }
+html[data-agri-theme="one-piece"] .liquid-orb-gold { background: radial-gradient(circle, rgba(250, 204, 21, 0.3), transparent 68%); }
+html[data-agri-theme="one-piece"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #0369a1 0%, #0284c7 52%, #dc2626 100%);
+  border-color: rgba(186, 230, 253, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px -6px rgba(2, 132, 199, 0.54);
+}
+
+/* 40. Survey Horizon / Attack on Titan (Animated Anime: Cloak Emerald + Steel Dawn) */
+html[data-agri-theme="attack-titan"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(22, 101, 52, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(100, 116, 139, 0.2), transparent 42%),
+    linear-gradient(135deg, #e7f0ea 0%, #f1f4f4 50%, #f4eee6 100%);
+}
+html.dark[data-agri-theme="attack-titan"] .liquid-canvas {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(22, 101, 52, 0.28), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(148, 163, 184, 0.18), transparent 44%),
+    linear-gradient(140deg, #06120b 0%, #0f1b17 52%, #191612 100%);
+}
+html[data-agri-theme="attack-titan"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 101, 52, 0.36), transparent 68%); }
+html[data-agri-theme="attack-titan"] .liquid-orb-gold { background: radial-gradient(circle, rgba(180, 130, 70, 0.26), transparent 70%); }
+html[data-agri-theme="attack-titan"] .nav-item-active-glow {
+  background: linear-gradient(90deg, #14532d 0%, #166534 55%, #475569 100%);
+  border-color: rgba(187, 247, 208, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 24px -6px rgba(22, 101, 52, 0.52);
+}
+
+/* Activate signature anime animations when motion is allowed */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-agri-theme="naruto-chakra"] .liquid-orb-emerald,
+  html[data-agri-theme="naruto-chakra"] .liquid-orb-gold {
+    animation: animeChakraPulse 7s ease-in-out infinite;
+  }
+  html[data-agri-theme="naruto-chakra"] .liquid-orb-gold {
+    animation-delay: -3.5s;
+  }
+
+  html[data-agri-theme="jujutsu-domain"] .liquid-canvas::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 68vmax;
+    height: 68vmax;
+    border-radius: 9999px;
+    border: 2px solid rgba(167, 139, 250, 0.22);
+    box-shadow: 0 0 80px rgba(124, 58, 237, 0.22), inset 0 0 80px rgba(239, 68, 68, 0.14);
+    pointer-events: none;
+    animation: animeDomainRing 18s linear infinite;
+  }
+
+  html[data-agri-theme="death-note"] .liquid-canvas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 82% 20%, rgba(220, 38, 38, 0.18), transparent 46%);
+    pointer-events: none;
+    animation: animeShadowBreathe 8s ease-in-out infinite;
+  }
+
+  html[data-agri-theme="black-clover"] .liquid-canvas::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(
+      110deg,
+      transparent 40%,
+      rgba(16, 185, 129, 0.11) 49%,
+      rgba(250, 204, 21, 0.08) 51%,
+      transparent 60%
+    );
+    pointer-events: none;
+    animation: animeSlashDrift 11s ease-in-out infinite;
+  }
+
+  html[data-agri-theme="solo-leveling"] .liquid-orb-emerald,
+  html[data-agri-theme="solo-leveling"] .liquid-orb-gold,
+  html[data-agri-theme="solo-leveling"] .liquid-orb-teal {
+    animation: animeManaRise 9s ease-in-out infinite;
+  }
+  html[data-agri-theme="solo-leveling"] .liquid-orb-gold {
+    animation-delay: -3s;
+  }
+  html[data-agri-theme="solo-leveling"] .liquid-orb-teal {
+    animation-delay: -6s;
+  }
+
+  html[data-agri-theme="demon-slayer"] .liquid-orb-emerald,
+  html[data-agri-theme="demon-slayer"] .liquid-orb-gold,
+  html[data-agri-theme="one-piece"] .liquid-orb-emerald,
+  html[data-agri-theme="attack-titan"] .liquid-orb-emerald {
+    animation: animeMistFlow 12s ease-in-out infinite;
+  }
+}
+
+/* ===== 30 NEW THEMES: AGRICULTURE (10) · INDUSTRY (10) · TECHNOLOGY (10) ===== */
+
+/* --- Agriculture Expansion (10) --- */
+html[data-agri-theme="paddy-dawn"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(21, 128, 61, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(190, 242, 100, 0.25), transparent 42%), linear-gradient(135deg, #ebf6ea 0%, #f4f8ec 52%, #e8f3dc 100%);
+}
+html.dark[data-agri-theme="paddy-dawn"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(34, 197, 94, 0.22), transparent 46%), radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.16), transparent 44%), linear-gradient(140deg, #051309 0%, #092112 52%, #13220a 100%);
+}
+html[data-agri-theme="paddy-dawn"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.34), transparent 70%); }
+html[data-agri-theme="paddy-dawn"] .liquid-orb-gold { background: radial-gradient(circle, rgba(163, 230, 53, 0.28), transparent 70%); }
+html[data-agri-theme="paddy-dawn"] .nav-item-active-glow { background: linear-gradient(90deg, #15803d 0%, #22c55e 55%, #84cc16 100%); border-color: rgba(217, 249, 157, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(21, 128, 61, 0.54); }
+
+html[data-agri-theme="sugarcane-cane"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(161, 98, 7, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(74, 222, 128, 0.22), transparent 42%), linear-gradient(135deg, #f8f4e3 0%, #f1f7e8 52%, #e6f2e2 100%);
+}
+html.dark[data-agri-theme="sugarcane-cane"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(202, 138, 4, 0.2), transparent 46%), radial-gradient(circle at 86% 18%, rgba(74, 222, 128, 0.18), transparent 44%), linear-gradient(140deg, #141005 0%, #15210b 52%, #081c10 100%);
+}
+html[data-agri-theme="sugarcane-cane"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(74, 222, 128, 0.3), transparent 70%); }
+html[data-agri-theme="sugarcane-cane"] .liquid-orb-gold { background: radial-gradient(circle, rgba(202, 138, 4, 0.28), transparent 70%); }
+html[data-agri-theme="sugarcane-cane"] .nav-item-active-glow { background: linear-gradient(90deg, #854d0e 0%, #ca8a04 52%, #16a34a 100%); border-color: rgba(254, 240, 138, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(161, 98, 7, 0.52); }
+
+html[data-agri-theme="turmeric-curcuma"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(202, 138, 4, 0.22), transparent 44%), radial-gradient(circle at 86% 18%, rgba(194, 65, 12, 0.18), transparent 42%), linear-gradient(135deg, #fbf6df 0%, #fcf1db 52%, #f7e6d2 100%);
+}
+html.dark[data-agri-theme="turmeric-curcuma"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(234, 179, 8, 0.24), transparent 46%), radial-gradient(circle at 86% 18%, rgba(194, 65, 12, 0.22), transparent 44%), linear-gradient(140deg, #171003 0%, #241606 52%, #1e0d04 100%);
+}
+html[data-agri-theme="turmeric-curcuma"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(234, 179, 8, 0.32), transparent 70%); }
+html[data-agri-theme="turmeric-curcuma"] .liquid-orb-gold { background: radial-gradient(circle, rgba(234, 88, 12, 0.28), transparent 70%); }
+html[data-agri-theme="turmeric-curcuma"] .nav-item-active-glow { background: linear-gradient(90deg, #a16207 0%, #eab308 55%, #c2410c 100%); border-color: rgba(254, 240, 138, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(202, 138, 4, 0.54); }
+
+html[data-agri-theme="arecanut-grove"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(20, 83, 45, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(34, 197, 94, 0.18), transparent 42%), linear-gradient(135deg, #e7f2ea 0%, #edf4ee 52%, #e2efe7 100%);
+}
+html.dark[data-agri-theme="arecanut-grove"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(20, 83, 45, 0.34), transparent 46%), radial-gradient(circle at 86% 18%, rgba(34, 197, 94, 0.18), transparent 44%), linear-gradient(140deg, #041008 0%, #071e10 52%, #0a2415 100%);
+}
+html[data-agri-theme="arecanut-grove"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 101, 52, 0.38), transparent 70%); }
+html[data-agri-theme="arecanut-grove"] .liquid-orb-gold { background: radial-gradient(circle, rgba(34, 197, 94, 0.24), transparent 70%); }
+html[data-agri-theme="arecanut-grove"] .nav-item-active-glow { background: linear-gradient(90deg, #14532d 0%, #15803d 55%, #22c55e 100%); border-color: rgba(187, 247, 208, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(20, 83, 45, 0.54); }
+
+html[data-agri-theme="black-soil-cotton"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(51, 65, 85, 0.16), transparent 44%), radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.16), transparent 42%), linear-gradient(135deg, #eceff2 0%, #f3f5f6 52%, #e9f2ee 100%);
+}
+html.dark[data-agri-theme="black-soil-cotton"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(71, 85, 105, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.18), transparent 44%), linear-gradient(140deg, #07090c 0%, #10151b 52%, #0a1714 100%);
+}
+html[data-agri-theme="black-soil-cotton"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(16, 185, 129, 0.26), transparent 70%); }
+html[data-agri-theme="black-soil-cotton"] .liquid-orb-gold { background: radial-gradient(circle, rgba(148, 163, 184, 0.24), transparent 70%); }
+html[data-agri-theme="black-soil-cotton"] .nav-item-active-glow { background: linear-gradient(90deg, #1e293b 0%, #334155 52%, #059669 100%); border-color: rgba(203, 213, 225, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(15, 23, 42, 0.54); }
+
+html[data-agri-theme="jasmine-madurai"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(13, 148, 136, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(253, 230, 138, 0.28), transparent 42%), linear-gradient(135deg, #ecf8f6 0%, #f9f8ee 52%, #f1f7f3 100%);
+}
+html.dark[data-agri-theme="jasmine-madurai"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.22), transparent 46%), radial-gradient(circle at 86% 18%, rgba(253, 230, 138, 0.14), transparent 44%), linear-gradient(140deg, #041312 0%, #091d1b 52%, #18170b 100%);
+}
+html[data-agri-theme="jasmine-madurai"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(20, 184, 166, 0.3), transparent 70%); }
+html[data-agri-theme="jasmine-madurai"] .liquid-orb-gold { background: radial-gradient(circle, rgba(253, 230, 138, 0.26), transparent 70%); }
+html[data-agri-theme="jasmine-madurai"] .nav-item-active-glow { background: linear-gradient(90deg, #0f766e 0%, #0d9488 58%, #ca8a04 100%); border-color: rgba(254, 243, 199, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(13, 148, 136, 0.5); }
+
+html[data-agri-theme="banana-leaf"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(22, 163, 74, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(250, 204, 21, 0.22), transparent 42%), linear-gradient(135deg, #ebf8ec 0%, #f5f9e8 52%, #e8f5e5 100%);
+}
+html.dark[data-agri-theme="banana-leaf"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(22, 163, 74, 0.26), transparent 46%), radial-gradient(circle at 86% 18%, rgba(250, 204, 21, 0.16), transparent 44%), linear-gradient(140deg, #051609 0%, #0c220f 52%, #181a06 100%);
+}
+html[data-agri-theme="banana-leaf"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.34), transparent 70%); }
+html[data-agri-theme="banana-leaf"] .liquid-orb-gold { background: radial-gradient(circle, rgba(250, 204, 21, 0.26), transparent 70%); }
+html[data-agri-theme="banana-leaf"] .nav-item-active-glow { background: linear-gradient(90deg, #15803d 0%, #16a34a 55%, #ca8a04 100%); border-color: rgba(254, 240, 138, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(22, 163, 74, 0.54); }
+
+html[data-agri-theme="organic-humus"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(113, 63, 18, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(101, 163, 13, 0.2), transparent 42%), linear-gradient(135deg, #f3ede4 0%, #f1f4e8 52%, #ebe7da 100%);
+}
+html.dark[data-agri-theme="organic-humus"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(146, 64, 14, 0.22), transparent 46%), radial-gradient(circle at 86% 18%, rgba(101, 163, 13, 0.18), transparent 44%), linear-gradient(140deg, #140c05 0%, #1b170a 52%, #111808 100%);
+}
+html[data-agri-theme="organic-humus"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(101, 163, 13, 0.3), transparent 70%); }
+html[data-agri-theme="organic-humus"] .liquid-orb-gold { background: radial-gradient(circle, rgba(146, 64, 14, 0.26), transparent 70%); }
+html[data-agri-theme="organic-humus"] .nav-item-active-glow { background: linear-gradient(90deg, #713f12 0%, #854d0e 50%, #4d7c0f 100%); border-color: rgba(217, 249, 157, 0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(113, 63, 18, 0.5); }
+
+html[data-agri-theme="apple-himachal"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(185, 28, 28, 0.16), transparent 44%), radial-gradient(circle at 86% 18%, rgba(21, 128, 61, 0.18), transparent 42%), linear-gradient(135deg, #faeded 0%, #f5f5f2 52%, #e9f3ec 100%);
+}
+html.dark[data-agri-theme="apple-himachal"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(185, 28, 28, 0.24), transparent 46%), radial-gradient(circle at 86% 18%, rgba(21, 128, 61, 0.2), transparent 44%), linear-gradient(140deg, #170606 0%, #171210 52%, #07190e 100%);
+}
+html[data-agri-theme="apple-himachal"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.28), transparent 70%); }
+html[data-agri-theme="apple-himachal"] .liquid-orb-gold { background: radial-gradient(circle, rgba(220, 38, 38, 0.26), transparent 70%); }
+html[data-agri-theme="apple-himachal"] .nav-item-active-glow { background: linear-gradient(90deg, #991b1b 0%, #dc2626 52%, #15803d 100%); border-color: rgba(254, 202, 202, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(185, 28, 28, 0.5); }
+
+html[data-agri-theme="coastal-cashew"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(154, 52, 18, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.18), transparent 42%), linear-gradient(135deg, #f9eee8 0%, #f4f5f6 52%, #e6f4fb 100%);
+}
+html.dark[data-agri-theme="coastal-cashew"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(194, 65, 12, 0.24), transparent 46%), radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.2), transparent 44%), linear-gradient(140deg, #160a05 0%, #191314 52%, #061824 100%);
+}
+html[data-agri-theme="coastal-cashew"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(14, 165, 233, 0.3), transparent 70%); }
+html[data-agri-theme="coastal-cashew"] .liquid-orb-gold { background: radial-gradient(circle, rgba(194, 65, 12, 0.28), transparent 70%); }
+html[data-agri-theme="coastal-cashew"] .nav-item-active-glow { background: linear-gradient(90deg, #9a3412 0%, #c2410c 52%, #0284c7 100%); border-color: rgba(254, 215, 170, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(154, 52, 18, 0.52); }
+
+/* --- Industry & Food Processing (10) --- */
+html[data-agri-theme="steel-mill"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(51, 65, 85, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.2), transparent 42%), linear-gradient(135deg, #eaedf2 0%, #f1f5f9 52%, #e6f1f8 100%);
+}
+html.dark[data-agri-theme="steel-mill"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(71, 85, 105, 0.3), transparent 46%), radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.2), transparent 44%), linear-gradient(140deg, #070b11 0%, #111822 52%, #0a1b2a 100%);
+}
+html[data-agri-theme="steel-mill"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%); }
+html[data-agri-theme="steel-mill"] .liquid-orb-gold { background: radial-gradient(circle, rgba(100, 116, 139, 0.28), transparent 70%); }
+html[data-agri-theme="steel-mill"] .nav-item-active-glow { background: linear-gradient(90deg, #1e293b 0%, #475569 52%, #0284c7 100%); border-color: rgba(186, 230, 253, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(15, 23, 42, 0.56); }
+
+html[data-agri-theme="cold-chain-ice"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(2, 132, 199, 0.22), transparent 44%), radial-gradient(circle at 86% 18%, rgba(103, 232, 249, 0.26), transparent 42%), linear-gradient(135deg, #e6f5fc 0%, #eff9fd 52%, #e0f4fa 100%);
+}
+html.dark[data-agri-theme="cold-chain-ice"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(2, 132, 199, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(103, 232, 249, 0.2), transparent 44%), linear-gradient(140deg, #04101a 0%, #071e2f 52%, #05252e 100%);
+}
+html[data-agri-theme="cold-chain-ice"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(14, 165, 233, 0.34), transparent 70%); }
+html[data-agri-theme="cold-chain-ice"] .liquid-orb-gold { background: radial-gradient(circle, rgba(103, 232, 249, 0.28), transparent 70%); }
+html[data-agri-theme="cold-chain-ice"] .nav-item-active-glow { background: linear-gradient(90deg, #0369a1 0%, #0284c7 52%, #06b6d4 100%); border-color: rgba(165, 243, 252, 0.8); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -8px rgba(2, 132, 199, 0.54); }
+
+html[data-agri-theme="copper-boiler"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(180, 83, 9, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.2), transparent 42%), linear-gradient(135deg, #f9efe4 0%, #fbf3ea 52%, #f5e6d8 100%);
+}
+html.dark[data-agri-theme="copper-boiler"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(180, 83, 9, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(249, 115, 22, 0.2), transparent 44%), linear-gradient(140deg, #160c04 0%, #241307 52%, #291206 100%);
+}
+html[data-agri-theme="copper-boiler"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(217, 119, 6, 0.34), transparent 70%); }
+html[data-agri-theme="copper-boiler"] .liquid-orb-gold { background: radial-gradient(circle, rgba(249, 115, 22, 0.3), transparent 70%); }
+html[data-agri-theme="copper-boiler"] .nav-item-active-glow { background: linear-gradient(90deg, #92400e 0%, #b45309 55%, #ea580c 100%); border-color: rgba(253, 186, 116, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(180, 83, 9, 0.54); }
+
+html[data-agri-theme="pack-kraft"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(146, 64, 14, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(22, 163, 74, 0.18), transparent 42%), linear-gradient(135deg, #f5ede1 0%, #f3f1e8 52%, #e8f1e6 100%);
+}
+html.dark[data-agri-theme="pack-kraft"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(146, 64, 14, 0.24), transparent 46%), radial-gradient(circle at 86% 18%, rgba(22, 163, 74, 0.18), transparent 44%), linear-gradient(140deg, #150e07 0%, #1d160c 52%, #0a1a10 100%);
+}
+html[data-agri-theme="pack-kraft"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(22, 163, 74, 0.28), transparent 70%); }
+html[data-agri-theme="pack-kraft"] .liquid-orb-gold { background: radial-gradient(circle, rgba(180, 83, 9, 0.28), transparent 70%); }
+html[data-agri-theme="pack-kraft"] .nav-item-active-glow { background: linear-gradient(90deg, #78350f 0%, #92400e 52%, #15803d 100%); border-color: rgba(254, 215, 170, 0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(146, 64, 14, 0.5); }
+
+html[data-agri-theme="espresso-roast"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(69, 26, 3, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.2), transparent 42%), linear-gradient(135deg, #f2ebe5 0%, #f6efe6 52%, #efe3d2 100%);
+}
+html.dark[data-agri-theme="espresso-roast"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(120, 53, 15, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.18), transparent 44%), linear-gradient(140deg, #100804 0%, #1c0f06 52%, #241607 100%);
+}
+html[data-agri-theme="espresso-roast"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(180, 83, 9, 0.3), transparent 70%); }
+html[data-agri-theme="espresso-roast"] .liquid-orb-gold { background: radial-gradient(circle, rgba(217, 119, 6, 0.28), transparent 70%); }
+html[data-agri-theme="espresso-roast"] .nav-item-active-glow { background: linear-gradient(90deg, #451a03 0%, #78350f 55%, #d97706 100%); border-color: rgba(253, 230, 138, 0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(69, 26, 3, 0.56); }
+
+html[data-agri-theme="stainless-dairy"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(71, 85, 105, 0.16), transparent 44%), radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.18), transparent 42%), linear-gradient(135deg, #f2f5f8 0%, #f8fafc 52%, #eaf5fc 100%);
+}
+html.dark[data-agri-theme="stainless-dairy"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(100, 116, 139, 0.26), transparent 46%), radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.2), transparent 44%), linear-gradient(140deg, #080d14 0%, #111a24 52%, #0a1f2e 100%);
+}
+html[data-agri-theme="stainless-dairy"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(14, 165, 233, 0.26), transparent 70%); }
+html[data-agri-theme="stainless-dairy"] .liquid-orb-gold { background: radial-gradient(circle, rgba(148, 163, 184, 0.26), transparent 70%); }
+html[data-agri-theme="stainless-dairy"] .nav-item-active-glow { background: linear-gradient(90deg, #334155 0%, #475569 52%, #0ea5e9 100%); border-color: rgba(224, 242, 254, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -8px rgba(14, 165, 233, 0.48); }
+
+html[data-agri-theme="spice-foundry"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(153, 27, 27, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.22), transparent 42%), linear-gradient(135deg, #f9ecea 0%, #fcf2e6 52%, #f8ebd8 100%);
+}
+html.dark[data-agri-theme="spice-foundry"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(153, 27, 27, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.2), transparent 44%), linear-gradient(140deg, #160606 0%, #240d08 52%, #241606 100%);
+}
+html[data-agri-theme="spice-foundry"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(220, 38, 38, 0.3), transparent 70%); }
+html[data-agri-theme="spice-foundry"] .liquid-orb-gold { background: radial-gradient(circle, rgba(245, 158, 11, 0.3), transparent 70%); }
+html[data-agri-theme="spice-foundry"] .nav-item-active-glow { background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 52%, #d97706 100%); border-color: rgba(254, 215, 170, 0.76); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(153, 27, 27, 0.54); }
+
+html[data-agri-theme="solar-plant"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(29, 78, 216, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(234, 179, 8, 0.22), transparent 42%), linear-gradient(135deg, #eaf1fb 0%, #f5f6ee 52%, #faf4dd 100%);
+}
+html.dark[data-agri-theme="solar-plant"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(29, 78, 216, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(234, 179, 8, 0.18), transparent 44%), linear-gradient(140deg, #050c1f 0%, #0d1832 52%, #1d1806 100%);
+}
+html[data-agri-theme="solar-plant"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(37, 99, 235, 0.32), transparent 70%); }
+html[data-agri-theme="solar-plant"] .liquid-orb-gold { background: radial-gradient(circle, rgba(234, 179, 8, 0.3), transparent 70%); }
+html[data-agri-theme="solar-plant"] .nav-item-active-glow { background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 55%, #ca8a04 100%); border-color: rgba(254, 240, 138, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(29, 78, 216, 0.54); }
+
+html[data-agri-theme="grain-silo"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(82, 82, 91, 0.18), transparent 44%), radial-gradient(circle at 86% 18%, rgba(251, 191, 36, 0.22), transparent 42%), linear-gradient(135deg, #ededef 0%, #f5f4f0 52%, #f8f0dc 100%);
+}
+html.dark[data-agri-theme="grain-silo"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(82, 82, 91, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(251, 191, 36, 0.16), transparent 44%), linear-gradient(140deg, #0b0b0e 0%, #161619 52%, #1d1709 100%);
+}
+html[data-agri-theme="grain-silo"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(161, 161, 170, 0.26), transparent 70%); }
+html[data-agri-theme="grain-silo"] .liquid-orb-gold { background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%); }
+html[data-agri-theme="grain-silo"] .nav-item-active-glow { background: linear-gradient(90deg, #3f3f46 0%, #52525b 52%, #d97706 100%); border-color: rgba(254, 240, 138, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(63, 63, 70, 0.54); }
+
+html[data-agri-theme="export-cargo"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(30, 58, 138, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.2), transparent 42%), linear-gradient(135deg, #e8eef9 0%, #eff5f8 52%, #e4f6f4 100%);
+}
+html.dark[data-agri-theme="export-cargo"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(30, 58, 138, 0.3), transparent 46%), radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.2), transparent 44%), linear-gradient(140deg, #050a1b 0%, #0b1931 52%, #052121 100%);
+}
+html[data-agri-theme="export-cargo"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(20, 184, 166, 0.32), transparent 70%); }
+html[data-agri-theme="export-cargo"] .liquid-orb-gold { background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 70%); }
+html[data-agri-theme="export-cargo"] .nav-item-active-glow { background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 52%, #0d9488 100%); border-color: rgba(153, 246, 228, 0.76); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(30, 58, 138, 0.56); }
+
+/* --- Technology & AgriTech AI (10) --- */
+html[data-agri-theme="ai-neural-jade"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(5, 150, 105, 0.22), transparent 44%), radial-gradient(circle at 86% 16%, rgba(34, 211, 238, 0.22), transparent 42%), linear-gradient(135deg, #e5f8f2 0%, #eef9fb 52%, #e2f7f5 100%);
+}
+html.dark[data-agri-theme="ai-neural-jade"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.28), transparent 46%), radial-gradient(circle at 86% 16%, rgba(34, 211, 238, 0.24), transparent 44%), linear-gradient(140deg, #03130f 0%, #06211e 52%, #041d26 100%);
+}
+html[data-agri-theme="ai-neural-jade"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent 68%); }
+html[data-agri-theme="ai-neural-jade"] .liquid-orb-gold { background: radial-gradient(circle, rgba(34, 211, 238, 0.34), transparent 70%); }
+html[data-agri-theme="ai-neural-jade"] .nav-item-active-glow { background: linear-gradient(90deg, #047857 0%, #059669 48%, #0891b2 100%); border-color: rgba(165, 243, 252, 0.8); box-shadow: inset 0 1px 0 rgba(255,255,255,0.44), 0 8px 24px -6px rgba(16, 185, 129, 0.56); }
+
+html[data-agri-theme="drone-lidar"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(15, 118, 110, 0.22), transparent 44%), radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.22), transparent 42%), linear-gradient(135deg, #e5f5f4 0%, #edf7fc 52%, #e0f1f8 100%);
+}
+html.dark[data-agri-theme="drone-lidar"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(20, 184, 166, 0.28), transparent 46%), radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.22), transparent 44%), linear-gradient(140deg, #041214 0%, #071e24 52%, #071d2c 100%);
+}
+html[data-agri-theme="drone-lidar"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(20, 184, 166, 0.38), transparent 68%); }
+html[data-agri-theme="drone-lidar"] .liquid-orb-gold { background: radial-gradient(circle, rgba(56, 189, 248, 0.32), transparent 70%); }
+html[data-agri-theme="drone-lidar"] .nav-item-active-glow { background: linear-gradient(90deg, #0f766e 0%, #0d9488 50%, #0284c7 100%); border-color: rgba(186, 230, 253, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 24px -6px rgba(14, 165, 233, 0.54); }
+
+html[data-agri-theme="satellite-ndvi"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(30, 64, 175, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(132, 204, 22, 0.2), transparent 42%), linear-gradient(135deg, #e8eefb 0%, #eff5f0 52%, #ebf6df 100%);
+}
+html.dark[data-agri-theme="satellite-ndvi"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(30, 64, 175, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(132, 204, 22, 0.18), transparent 44%), linear-gradient(140deg, #050b1c 0%, #0b182e 52%, #111f08 100%);
+}
+html[data-agri-theme="satellite-ndvi"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(132, 204, 22, 0.3), transparent 70%); }
+html[data-agri-theme="satellite-ndvi"] .liquid-orb-gold { background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 70%); }
+html[data-agri-theme="satellite-ndvi"] .nav-item-active-glow { background: linear-gradient(90deg, #1e40af 0%, #2563eb 52%, #65a30d 100%); border-color: rgba(217, 249, 157, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(30, 64, 175, 0.54); }
+
+html[data-agri-theme="quantum-cobalt"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.22), transparent 44%), radial-gradient(circle at 86% 16%, rgba(139, 92, 246, 0.22), transparent 42%), linear-gradient(135deg, #e9eefa 0%, #f1effb 52%, #ece7fa 100%);
+}
+html.dark[data-agri-theme="quantum-cobalt"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.3), transparent 46%), radial-gradient(circle at 86% 16%, rgba(139, 92, 246, 0.26), transparent 44%), linear-gradient(140deg, #050819 0%, #0d1230 52%, #150c2b 100%);
+}
+html[data-agri-theme="quantum-cobalt"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(59, 130, 246, 0.38), transparent 68%); }
+html[data-agri-theme="quantum-cobalt"] .liquid-orb-gold { background: radial-gradient(circle, rgba(139, 92, 246, 0.34), transparent 70%); }
+html[data-agri-theme="quantum-cobalt"] .nav-item-active-glow { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #7c3aed 100%); border-color: rgba(221, 214, 254, 0.8); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 24px -6px rgba(99, 102, 241, 0.56); }
+
+html[data-agri-theme="iot-sensor-mesh"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(14, 116, 144, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.2), transparent 42%), linear-gradient(135deg, #e7f4f8 0%, #f5f5f2 52%, #faf2e0 100%);
+}
+html.dark[data-agri-theme="iot-sensor-mesh"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(14, 116, 144, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18), transparent 44%), linear-gradient(140deg, #051319 0%, #091d26 52%, #1d1507 100%);
+}
+html[data-agri-theme="iot-sensor-mesh"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(6, 182, 212, 0.32), transparent 70%); }
+html[data-agri-theme="iot-sensor-mesh"] .liquid-orb-gold { background: radial-gradient(circle, rgba(245, 158, 11, 0.28), transparent 70%); }
+html[data-agri-theme="iot-sensor-mesh"] .nav-item-active-glow { background: linear-gradient(90deg, #0e7490 0%, #0891b2 55%, #d97706 100%); border-color: rgba(254, 243, 199, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(14, 116, 144, 0.52); }
+
+html[data-agri-theme="hydro-led-violet"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(126, 34, 206, 0.22), transparent 44%), radial-gradient(circle at 86% 16%, rgba(236, 72, 153, 0.2), transparent 42%), linear-gradient(135deg, #f2eafa 0%, #f9eef7 52%, #f5e6f4 100%);
+}
+html.dark[data-agri-theme="hydro-led-violet"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(147, 51, 234, 0.3), transparent 46%), radial-gradient(circle at 86% 16%, rgba(236, 72, 153, 0.22), transparent 44%), linear-gradient(140deg, #0e051c 0%, #1d092b 52%, #24081d 100%);
+}
+html[data-agri-theme="hydro-led-violet"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(168, 85, 247, 0.38), transparent 68%); }
+html[data-agri-theme="hydro-led-violet"] .liquid-orb-gold { background: radial-gradient(circle, rgba(236, 72, 153, 0.32), transparent 70%); }
+html[data-agri-theme="hydro-led-violet"] .nav-item-active-glow { background: linear-gradient(90deg, #6b21a8 0%, #9333ea 50%, #db2777 100%); border-color: rgba(245, 208, 254, 0.8); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 24px -6px rgba(168, 85, 247, 0.56); }
+
+html[data-agri-theme="bio-lab-cyan"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.2), transparent 42%), linear-gradient(135deg, #e7f8fa 0%, #eefaf7 52%, #e4f6f1 100%);
+}
+html.dark[data-agri-theme="bio-lab-cyan"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.26), transparent 46%), radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.22), transparent 44%), linear-gradient(140deg, #041317 0%, #072026 52%, #051e18 100%);
+}
+html[data-agri-theme="bio-lab-cyan"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(6, 182, 212, 0.34), transparent 70%); }
+html[data-agri-theme="bio-lab-cyan"] .liquid-orb-gold { background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 70%); }
+html[data-agri-theme="bio-lab-cyan"] .nav-item-active-glow { background: linear-gradient(90deg, #0891b2 0%, #06b6d4 50%, #059669 100%); border-color: rgba(165, 243, 252, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -8px rgba(6, 182, 212, 0.54); }
+
+html[data-agri-theme="blockchain-trace"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(55, 48, 163, 0.2), transparent 44%), radial-gradient(circle at 86% 18%, rgba(45, 212, 191, 0.2), transparent 42%), linear-gradient(135deg, #eceefa 0%, #f1f5f9 52%, #e6f6f4 100%);
+}
+html.dark[data-agri-theme="blockchain-trace"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(67, 56, 202, 0.28), transparent 46%), radial-gradient(circle at 86% 18%, rgba(45, 212, 191, 0.2), transparent 44%), linear-gradient(140deg, #07061a 0%, #10112e 52%, #061f20 100%);
+}
+html[data-agri-theme="blockchain-trace"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(79, 70, 229, 0.34), transparent 70%); }
+html[data-agri-theme="blockchain-trace"] .liquid-orb-gold { background: radial-gradient(circle, rgba(45, 212, 191, 0.28), transparent 70%); }
+html[data-agri-theme="blockchain-trace"] .nav-item-active-glow { background: linear-gradient(90deg, #312e81 0%, #4338ca 52%, #0d9488 100%); border-color: rgba(199, 210, 254, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px -8px rgba(55, 48, 163, 0.56); }
+
+html[data-agri-theme="precision-carbon"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(24, 24, 27, 0.14), transparent 44%), radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.18), transparent 42%), linear-gradient(135deg, #ededef 0%, #f1f3f2 52%, #e6f2ed 100%);
+}
+html.dark[data-agri-theme="precision-carbon"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(39, 39, 42, 0.4), transparent 46%), radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.18), transparent 44%), linear-gradient(140deg, #060607 0%, #0e0e11 52%, #07140f 100%);
+}
+html[data-agri-theme="precision-carbon"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(52, 211, 153, 0.3), transparent 70%); }
+html[data-agri-theme="precision-carbon"] .liquid-orb-gold { background: radial-gradient(circle, rgba(113, 113, 122, 0.24), transparent 70%); }
+html[data-agri-theme="precision-carbon"] .nav-item-active-glow { background: linear-gradient(90deg, #18181b 0%, #27272a 48%, #059669 100%); border-color: rgba(110, 231, 183, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 8px 22px -8px rgba(16, 185, 129, 0.48); }
+
+html[data-agri-theme="edge-silicon"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(15, 23, 42, 0.16), transparent 44%), radial-gradient(circle at 86% 16%, rgba(6, 182, 212, 0.22), transparent 42%), linear-gradient(135deg, #eaeef5 0%, #eef5f8 52%, #e2f3f7 100%);
+}
+html.dark[data-agri-theme="edge-silicon"] .liquid-canvas {
+  background: radial-gradient(circle at 14% 12%, rgba(30, 41, 59, 0.38), transparent 46%), radial-gradient(circle at 86% 16%, rgba(6, 182, 212, 0.26), transparent 44%), linear-gradient(140deg, #040812 0%, #091321 52%, #051e29 100%);
+}
+html[data-agri-theme="edge-silicon"] .liquid-orb-emerald { background: radial-gradient(circle, rgba(6, 182, 212, 0.38), transparent 68%); }
+html[data-agri-theme="edge-silicon"] .liquid-orb-gold { background: radial-gradient(circle, rgba(250, 204, 21, 0.22), transparent 70%); }
+html[data-agri-theme="edge-silicon"] .nav-item-active-glow { background: linear-gradient(90deg, #0f172a 0%, #1e293b 45%, #0891b2 100%); border-color: rgba(103, 232, 249, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 24px -6px rgba(6, 182, 212, 0.54); }
+
+/* Signature subtle FX animations for animated Technology themes */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-agri-theme="ai-neural-jade"] .liquid-orb-emerald,
+  html[data-agri-theme="drone-lidar"] .liquid-orb-emerald,
+  html[data-agri-theme="quantum-cobalt"] .liquid-orb-emerald,
+  html[data-agri-theme="hydro-led-violet"] .liquid-orb-emerald,
+  html[data-agri-theme="edge-silicon"] .liquid-orb-emerald {
+    animation: animeChakraPulse 8s ease-in-out infinite;
+  }
+  html[data-agri-theme="ai-neural-jade"] .liquid-orb-gold,
+  html[data-agri-theme="drone-lidar"] .liquid-orb-gold,
+  html[data-agri-theme="quantum-cobalt"] .liquid-orb-gold,
+  html[data-agri-theme="hydro-led-violet"] .liquid-orb-gold,
+  html[data-agri-theme="edge-silicon"] .liquid-orb-gold {
+    animation: animeMistFlow 11s ease-in-out infinite;
+  }
+}
+
+/* ===== 40 Global UI Visual Styles (data-ui-style) ===== */
+@keyframes uiGlowPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.06); }
+}
+
+/* Core (4) */
+/* default-glass uses baseline Liquid Glass rules unchanged */
+html[data-ui-style="classic-editorial"] .glass-panel,
+html[data-ui-style="classic-editorial"] .glass-panel-strong {
+  border-radius: 8px !important;
+  border-color: rgba(184, 134, 11, 0.45) !important;
+  backdrop-filter: blur(10px) saturate(110%);
+}
+html[data-ui-style="classic-editorial"] h1,
+html[data-ui-style="classic-editorial"] h2 { font-family: Georgia, Cambria, serif !important; letter-spacing: -0.01em; }
+
+html[data-ui-style="normal-clean"] .glass-panel,
+html[data-ui-style="normal-clean"] .glass-panel-strong,
+html[data-ui-style="normal-clean"] .glass-sub {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(6px) saturate(110%);
+}
+
+html[data-ui-style="compact-pro"] .glass-panel,
+html[data-ui-style="compact-pro"] .glass-panel-strong {
+  border-radius: 6px !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+html[data-ui-style="compact-pro"] .glass-sub { border-radius: 5px !important; }
+
+/* Agriculture & Nature (12) */
+html[data-ui-style="leaf-organic"] .glass-panel,
+html[data-ui-style="leaf-organic"] .glass-panel-strong {
+  border-radius: 26px 8px 26px 8px !important;
+  border-color: rgba(22, 163, 74, 0.36) !important;
+}
+html[data-ui-style="deccan-clay"] .glass-panel,
+html[data-ui-style="deccan-clay"] .glass-panel-strong {
+  border-radius: 16px !important;
+  border-width: 2px !important;
+  border-color: rgba(194, 65, 12, 0.38) !important;
+  backdrop-filter: blur(8px) saturate(125%);
+}
+html[data-ui-style="monsoon-ripple"] .glass-panel,
+html[data-ui-style="monsoon-ripple"] .glass-panel-strong {
+  border-radius: 22px !important;
+  border-color: rgba(14, 165, 233, 0.42) !important;
+  backdrop-filter: blur(28px) saturate(195%);
+}
+html[data-ui-style="rice-terrace"] .glass-panel,
+html[data-ui-style="rice-terrace"] .glass-panel-strong {
+  border-radius: 12px !important;
+  box-shadow: 0 3px 0 rgba(16, 185, 129, 0.28), 0 6px 0 rgba(16, 185, 129, 0.14), 0 12px 24px -10px rgba(0,0,0,0.22) !important;
+}
+html[data-ui-style="bamboo-slat"] .glass-panel,
+html[data-ui-style="bamboo-slat"] .glass-panel-strong {
+  border-radius: 10px !important;
+  border-left-width: 4px !important;
+  border-left-color: rgba(101, 163, 13, 0.65) !important;
+}
+html[data-ui-style="sun-bleached"] .glass-panel,
+html[data-ui-style="sun-bleached"] .glass-panel-strong {
+  border-radius: 20px !important;
+  backdrop-filter: blur(30px) brightness(1.06) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-ui-style="orchard-soft"] .glass-panel,
+html[data-ui-style="orchard-soft"] .glass-panel-strong {
+  border-radius: 28px !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+}
+html[data-ui-style="soil-matte"] .glass-panel,
+html[data-ui-style="soil-matte"] .glass-panel-strong {
+  border-radius: 10px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #f5f0ea !important;
+  border-color: rgba(146, 64, 14, 0.35) !important;
+}
+html.dark[data-ui-style="soil-matte"] .glass-panel,
+html.dark[data-ui-style="soil-matte"] .glass-panel-strong {
+  background: #171310 !important;
+  border-color: rgba(217, 119, 6, 0.28) !important;
+}
+html[data-ui-style="raindrop-crystal"] .glass-panel,
+html[data-ui-style="raindrop-crystal"] .glass-panel-strong {
+  border-radius: 26px !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
+  backdrop-filter: blur(32px) saturate(210%);
+}
+html[data-ui-style="greenhouse-mist"] .glass-panel,
+html[data-ui-style="greenhouse-mist"] .glass-panel-strong {
+  border-radius: 18px !important;
+  backdrop-filter: blur(34px) saturate(160%);
+  border-color: rgba(110, 231, 183, 0.48) !important;
+}
+html[data-ui-style="harvest-gold-trim"] .glass-panel,
+html[data-ui-style="harvest-gold-trim"] .glass-panel-strong {
+  border-radius: 16px !important;
+  border: 1.5px solid rgba(234, 179, 8, 0.62) !important;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.16), 0 12px 28px -12px rgba(202, 138, 4, 0.3) !important;
+}
+html[data-ui-style="botanical-paper"] .glass-panel,
+html[data-ui-style="botanical-paper"] .glass-panel-strong {
+  border-radius: 8px !important;
+  border: 1px dashed rgba(21, 128, 61, 0.5) !important;
+}
+html[data-ui-style="botanical-paper"] h1,
+html[data-ui-style="botanical-paper"] h2 { font-family: Georgia, Cambria, serif !important; }
+
+/* Anime & Motion FX (14) */
+html[data-ui-style="naruto-shonen"] .glass-panel,
+html[data-ui-style="naruto-shonen"] .glass-panel-strong {
+  border-radius: 18px 5px 18px 5px !important;
+  border: 1.5px solid rgba(249, 115, 22, 0.65) !important;
+  box-shadow: 0 0 18px -6px rgba(249, 115, 22, 0.38), 0 0 14px -8px rgba(56, 189, 248, 0.42) !important;
+}
+html[data-ui-style="jujutsu-curse"] .glass-panel,
+html[data-ui-style="jujutsu-curse"] .glass-panel-strong {
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(139, 92, 246, 0.68) !important;
+  box-shadow: 0 0 24px -8px rgba(124, 58, 237, 0.48), inset 0 0 14px rgba(239, 68, 68, 0.12) !important;
+}
+html[data-ui-style="death-note-noir"] .glass-panel,
+html[data-ui-style="death-note-noir"] .glass-panel-strong {
+  border-radius: 4px !important;
+  border: 1.5px solid rgba(220, 38, 38, 0.62) !important;
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65) !important;
+}
+html[data-ui-style="death-note-noir"] h1,
+html[data-ui-style="death-note-noir"] h2 { font-family: Georgia, Cambria, serif !important; letter-spacing: 0.01em; }
+html[data-ui-style="black-clover-grimoire"] .glass-panel,
+html[data-ui-style="black-clover-grimoire"] .glass-panel-strong {
+  border-radius: 6px 20px 6px 20px !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.66) !important;
+  box-shadow: 0 0 22px -8px rgba(16, 185, 129, 0.42) !important;
+}
+html[data-ui-style="solo-monarch"] .glass-panel,
+html[data-ui-style="solo-monarch"] .glass-panel-strong {
+  border-radius: 8px !important;
+  border: 1.5px solid rgba(59, 130, 246, 0.72) !important;
+  box-shadow: 0 0 24px -8px rgba(59, 130, 246, 0.5), 0 0 16px -8px rgba(168, 85, 247, 0.36) !important;
+}
+html[data-ui-style="solo-monarch"] h1,
+html[data-ui-style="solo-monarch"] h2 { font-family: ui-monospace, SFMono-Regular, monospace !important; letter-spacing: -0.02em; }
+html[data-ui-style="demon-scroll"] .glass-panel,
+html[data-ui-style="demon-scroll"] .glass-panel-strong {
+  border-radius: 12px !important;
+  border: 1.5px solid rgba(20, 184, 166, 0.62) !important;
+  box-shadow: 0 6px 22px -8px rgba(249, 115, 22, 0.28) !important;
+}
+html[data-ui-style="grand-line-bold"] .glass-panel,
+html[data-ui-style="grand-line-bold"] .glass-panel-strong {
+  border-radius: 16px !important;
+  border: 2px solid rgba(2, 132, 199, 0.65) !important;
+  box-shadow: 4px 4px 0 rgba(2, 132, 199, 0.26) !important;
+}
+html[data-ui-style="titan-tactical"] .glass-panel,
+html[data-ui-style="titan-tactical"] .glass-panel-strong {
+  border-radius: 4px !important;
+  border: 2px solid rgba(22, 101, 52, 0.65) !important;
+}
+html[data-ui-style="sakura-petal"] .glass-panel,
+html[data-ui-style="sakura-petal"] .glass-panel-strong {
+  border-radius: 26px !important;
+  border: 1.5px solid rgba(236, 72, 153, 0.48) !important;
+  box-shadow: 0 12px 30px -12px rgba(236, 72, 153, 0.3) !important;
+}
+html[data-ui-style="cyber-mecha"] .glass-panel,
+html[data-ui-style="cyber-mecha"] .glass-panel-strong {
+  border-radius: 4px !important;
+  border: 1.5px solid rgba(6, 182, 212, 0.72) !important;
+  box-shadow: 0 0 18px -6px rgba(6, 182, 212, 0.48) !important;
+}
+html[data-ui-style="cyber-mecha"] h1,
+html[data-ui-style="cyber-mecha"] h2 { font-family: ui-monospace, SFMono-Regular, monospace !important; }
+html[data-ui-style="manga-ink"] .glass-panel,
+html[data-ui-style="manga-ink"] .glass-panel-strong {
+  border-radius: 2px !important;
+  border: 2px solid rgba(15, 23, 42, 0.9) !important;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.85) !important;
+}
+html.dark[data-ui-style="manga-ink"] .glass-panel,
+html.dark[data-ui-style="manga-ink"] .glass-panel-strong {
+  border: 2px solid rgba(248, 250, 252, 0.88) !important;
+  box-shadow: 4px 4px 0 rgba(248, 250, 252, 0.28) !important;
+}
+html[data-ui-style="cel-shaded"] .glass-panel,
+html[data-ui-style="cel-shaded"] .glass-panel-strong {
+  border-radius: 14px !important;
+  border: 2px solid rgba(15, 23, 42, 0.65) !important;
+  box-shadow: 3px 3px 0 rgba(249, 115, 22, 0.45) !important;
+}
+html[data-ui-style="spirit-glow"] .glass-panel,
+html[data-ui-style="spirit-glow"] .glass-panel-strong {
+  border-radius: 20px !important;
+  border: 1.5px solid rgba(251, 146, 60, 0.54) !important;
+  box-shadow: 0 0 24px -8px rgba(251, 146, 60, 0.44) !important;
+}
+html[data-ui-style="kawaii-bubble"] .glass-panel,
+html[data-ui-style="kawaii-bubble"] .glass-panel-strong {
+  border-radius: 30px !important;
+  border: 2px solid rgba(192, 132, 252, 0.5) !important;
+}
+
+/* Modern & Futuristic (10) */
+html[data-ui-style="ios-ultra-frost"] .glass-panel,
+html[data-ui-style="ios-ultra-frost"] .glass-panel-strong {
+  border-radius: 24px !important;
+  backdrop-filter: blur(40px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(210%) !important;
+}
+html[data-ui-style="neon-edge"] .glass-panel,
+html[data-ui-style="neon-edge"] .glass-panel-strong {
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(34, 211, 238, 0.78) !important;
+  box-shadow: 0 0 20px -4px rgba(34, 211, 238, 0.46) !important;
+}
+html[data-ui-style="brutalist-bold"] .glass-panel,
+html[data-ui-style="brutalist-bold"] .glass-panel-strong {
+  border-radius: 0px !important;
+  border: 3px solid #10241b !important;
+  box-shadow: 5px 5px 0 #10241b !important;
+  backdrop-filter: none !important;
+}
+html.dark[data-ui-style="brutalist-bold"] .glass-panel,
+html.dark[data-ui-style="brutalist-bold"] .glass-panel-strong {
+  border: 3px solid #facc15 !important;
+  box-shadow: 5px 5px 0 rgba(250, 204, 21, 0.65) !important;
+}
+html[data-ui-style="soft-neumorph"] .glass-panel,
+html[data-ui-style="soft-neumorph"] .glass-panel-strong {
+  border-radius: 22px !important;
+  border-color: transparent !important;
+  box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.14), -6px -6px 16px rgba(255, 255, 255, 0.45) !important;
+}
+html.dark[data-ui-style="soft-neumorph"] .glass-panel,
+html.dark[data-ui-style="soft-neumorph"] .glass-panel-strong {
+  box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.55), -5px -5px 16px rgba(255, 255, 255, 0.05) !important;
+}
+html[data-ui-style="obsidian-vault"] .glass-panel,
+html[data-ui-style="obsidian-vault"] .glass-panel-strong {
+  border-radius: 12px !important;
+  border-color: rgba(148, 163, 184, 0.36) !important;
+  backdrop-filter: blur(26px) contrast(1.06);
+}
+html[data-ui-style="hologram-prism"] .glass-panel,
+html[data-ui-style="hologram-prism"] .glass-panel-strong {
+  border-radius: 20px !important;
+  border: 1.5px solid rgba(168, 85, 247, 0.58) !important;
+  box-shadow: 0 0 22px -6px rgba(168, 85, 247, 0.36), 0 0 22px -10px rgba(56, 189, 248, 0.42) !important;
+}
+html[data-ui-style="retro-terminal"] .glass-panel,
+html[data-ui-style="retro-terminal"] .glass-panel-strong {
+  border-radius: 2px !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.72) !important;
+  font-family: ui-monospace, SFMono-Regular, monospace !important;
+}
+html[data-ui-style="velvet-shadow"] .glass-panel,
+html[data-ui-style="velvet-shadow"] .glass-panel-strong {
+  border-radius: 20px !important;
+  border-color: transparent !important;
+  box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.42) !important;
+}
+html[data-ui-style="wireframe-tech"] .glass-panel,
+html[data-ui-style="wireframe-tech"] .glass-panel-strong {
+  border-radius: 6px !important;
+  background: transparent !important;
+  border: 1.5px dashed rgba(56, 189, 248, 0.6) !important;
+  box-shadow: none !important;
+}
+html[data-ui-style="aurora-pill"] .glass-panel,
+html[data-ui-style="aurora-pill"] .glass-panel-strong {
+  border-radius: 28px !important;
+  border-color: rgba(52, 211, 153, 0.52) !important;
+  box-shadow: 0 0 22px -8px rgba(52, 211, 153, 0.42) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ui-style="naruto-shonen"] .glass-panel-strong,
+  html[data-ui-style="jujutsu-curse"] .glass-panel-strong,
+  html[data-ui-style="solo-monarch"] .glass-panel-strong,
+  html[data-ui-style="neon-edge"] .glass-panel-strong,
+  html[data-ui-style="hologram-prism"] .glass-panel-strong,
+  html[data-ui-style="aurora-pill"] .glass-panel-strong {
+    animation: uiGlowPulse 6s ease-in-out infinite;
+  }
+}
+
+/* ===== 30 Global Ambient Animations Overlay Keyframes ===== */
+@keyframes fxRainFall {
+  0% { transform: translate3d(0, -10vh, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.85; }
+  100% { transform: translate3d(-18px, 118vh, 0); opacity: 0; }
+}
+@keyframes fxLeafFall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.95; }
+  50% { transform: translate3d(38px, 52vh, 0) rotate(165deg); }
+  100% { transform: translate3d(-24px, 115vh, 0) rotate(340deg); opacity: 0; }
+}
+@keyframes fxRiseFloat {
+  0% { transform: translate3d(0, 8vh, 0) scale(0.75); opacity: 0; }
+  16% { opacity: 0.9; }
+  50% { transform: translate3d(24px, -50vh, 0) scale(1.05); }
+  100% { transform: translate3d(-18px, -112vh, 0) scale(0.85); opacity: 0; }
+}
+@keyframes fxDriftGlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.28; }
+  35% { transform: translate3d(28px, -22px, 0) scale(1.15); opacity: 0.95; }
+  70% { transform: translate3d(-22px, 16px, 0) scale(1); opacity: 0.55; }
+}
+@keyframes fxSparkleTwinkle {
+  0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.12; }
+  50% { transform: scale(1.25) rotate(24deg); opacity: 0.95; }
+}
+@keyframes fxSwayBreeze {
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  50% { transform: rotate(10deg) translateY(-10px); }
+}
+@keyframes fxRippleExpand {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(3.6); opacity: 0; }
+}
+@keyframes fxSlashSweep {
+  0% { transform: translate3d(-40vw, 0, 0) rotate(-18deg); opacity: 0; }
+  25% { opacity: 0.9; }
+  65% { opacity: 0.7; }
+  100% { transform: translate3d(125vw, -8vh, 0) rotate(-18deg); opacity: 0; }
+}
+@keyframes fxBeamSweep {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) scale(1); opacity: 0.5; }
+  50% { transform: translate3d(6%, 4%, 0) scale(1.08); opacity: 0.92; }
+}
+@keyframes fxRingSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg) scale(0.96); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.04); }
+  to { transform: translate(-50%, -50%) rotate(360deg) scale(0.96); }
+}
+@keyframes fxPreviewFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.1); }
+}
+
+.fx-rain-drop { animation: fxRainFall linear infinite; }
+.fx-fall-item { animation: fxLeafFall ease-in-out infinite; }
+.fx-rise-item { animation: fxRiseFloat ease-in-out infinite; }
+.fx-drift-item { animation: fxDriftGlow ease-in-out infinite; }
+.fx-sparkle-item { animation: fxSparkleTwinkle ease-in-out infinite; }
+.fx-sway-item { animation: fxSwayBreeze ease-in-out infinite; transform-origin: bottom center; }
+.fx-ripple-circle { animation: fxRippleExpand ease-out infinite; }
+.fx-slash-line { animation: fxSlashSweep linear infinite; }
+.fx-beam-layer { animation: fxBeamSweep ease-in-out infinite; }
+.fx-ring-layer { animation: fxRingSpin linear infinite; }
+.fx-preview-float { animation: fxPreviewFloat 3.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rain-drop,
+  .fx-fall-item,
+  .fx-rise-item,
+  .fx-drift-item,
+  .fx-sparkle-item,
+  .fx-sway-item,
+  .fx-ripple-circle,
+  .fx-slash-line,
+  .fx-beam-layer,
+  .fx-ring-layer,
+  .fx-preview-float,
+  .glass-panel::after,
+  .glass-panel-strong::after {
+    animation: none !important;
+  }
+}
+
+/* ===== Full Liquid Glass System: Corners, Edges, Popups, Inputs & Drawers ===== */
+@keyframes liquidCornerShimmer {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.45;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.85;
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.45;
+  }
+}
+
+@keyframes liquidDrawerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.98);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes liquidPressRipple {
+  0% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 0 0 0 rgba(52, 211, 153, 0.45);
+  }
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 0 0 10px rgba(52, 211, 153, 0);
+  }
+}
+
+.liquid-drawer-in {
+  animation: liquidDrawerIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Refractive animated corner & rim sheen across all glass panels & cards */
+.glass-panel {
+  position: relative;
+}
+
+.glass-panel,
+.glass-panel-strong,
+.liquid-popup,
+.liquid-select-menu,
+.liquid-toast {
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset -1px 0 0 rgba(52, 211, 153, 0.14),
+    inset 0 -1.5px 0 rgba(16, 185, 129, 0.16),
+    0 14px 36px -14px rgba(10, 32, 24, 0.2),
+    0 0 24px -14px rgba(16, 185, 129, 0.22);
+}
+
+html.dark .glass-panel,
+html.dark .glass-panel-strong,
+html.dark .liquid-popup,
+html.dark .liquid-select-menu,
+html.dark .liquid-toast {
+  border-color: rgba(167, 243, 208, 0.24);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.11),
+    inset -1px 0 0 rgba(52, 211, 153, 0.14),
+    inset 0 -1.5px 0 rgba(52, 211, 153, 0.16),
+    0 18px 44px -14px rgba(0, 0, 0, 0.72),
+    0 0 30px -14px rgba(52, 211, 153, 0.26);
+}
+
+/* Soft rounded luminous glass highlight corners on panels (GPU-friendly static rim, zero jank) */
+.glass-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid transparent;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(52, 211, 153, 0.2) 40%,
+    rgba(232, 168, 56, 0.18) 70%,
+    rgba(255, 255, 255, 0.45) 100%
+  ) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+html.dark .glass-panel::after {
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(52, 211, 153, 0.26) 40%,
+    rgba(251, 191, 36, 0.18) 72%,
+    rgba(110, 231, 183, 0.26) 100%
+  ) border-box;
+}
+
+/* Smooth lower-lag frosted glass blur tuning */
+.glass-panel {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+.glass-panel-strong {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+@media (max-width: 768px) {
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-sub {
+    backdrop-filter: blur(8px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(135%) !important;
+  }
+  .glass-panel::after {
+    display: none;
+  }
+}
+
+/* Skip painting offscreen cards for faster scrolling & lower memory */
+.cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 320px;
+}
+
+/* Ensure inner panel content stays cleanly above the decorative corner mask */
+.glass-panel > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Tactile Liquid Glass feedback on interactive controls, inputs & buttons */
+button:not(:disabled):active,
+a[href]:active {
+  transform: scale(0.985);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgba(52, 211, 153, 0.45),
+    0 0 18px -4px rgba(52, 211, 153, 0.45);
+}
+
+/* Frosted Liquid Glass polish on all inputs & textareas */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+/* Liquid Glass spring pop-in on every absolute dropdown/popover & clock pill */
+.liquid-clock-chip {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+.liquid-clock-chip:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    0 12px 28px -10px rgba(52, 211, 153, 0.34);
+}
+.kpi-glass-emerald:active,
+.kpi-glass-gold:active,
+.snapshot-glass-blue:active {
+  animation: liquidPressRipple 380ms ease-out;
+}
+
+/* ===== Global Mobile Optimization & Liquid Glass Horizontal Scrolling ===== */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+input[type="range"] {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.liquid-scroll-x,
+.overflow-x-auto {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 185, 129, 0.52) rgba(255, 255, 255, 0.14);
+}
+
+html.dark .liquid-scroll-x,
+html.dark .overflow-x-auto {
+  scrollbar-color: rgba(52, 211, 153, 0.58) rgba(255, 255, 255, 0.08);
+}
+
+.liquid-scroll-x {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(224, 249, 238, 0.2) 100%
+  );
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+html.dark .liquid-scroll-x {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 42, 32, 0.42) 0%,
+    rgba(6, 19, 14, 0.34) 100%
+  );
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.liquid-scroll-x::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar {
+  height: 7px;
+}
+
+.liquid-scroll-x::-webkit-scrollbar-track,
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: rgba(16, 36, 27, 0.08);
+  border-radius: 999px;
+}
+
+html.dark .liquid-scroll-x::-webkit-scrollbar-track,
+html.dark .overflow-x-auto::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.liquid-scroll-x::-webkit-scrollbar-thumb,
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.72), rgba(232, 168, 56, 0.72));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+html.dark .liquid-scroll-x::-webkit-scrollbar-thumb,
+html.dark .overflow-x-auto::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.75), rgba(251, 191, 36, 0.65));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 768px) {
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-sub {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  main > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  main .grid > * {
+    min-width: 0;
   }
 }
