@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -73,6 +73,18 @@ function formatAuthError(err: unknown): { message: string; showSetupHint: boolea
     return {
       message: 'The 6-digit OTP code does not match. Check the SMS and try again.',
       showSetupHint: false,
+    };
+  }
+  if (raw.includes('auth/code-expired') || raw.includes('auth/session-expired')) {
+    return {
+      message: 'This OTP code has expired. Please tap "Resend OTP" to request a new SMS code.',
+      showSetupHint: false,
+    };
+  }
+  if (raw.includes('auth/quota-exceeded')) {
+    return {
+      message: 'SMS quota exceeded for this Firebase project. Try again later or use a test phone number in Firebase Console.',
+      showSetupHint: true,
     };
   }
   if (raw.includes('auth/too-many-requests')) {
@@ -164,11 +176,20 @@ export function AuthModal() {
 
   const [phoneNumber, setPhoneNumber] = useState('+91 ');
   const [otpCode, setOtpCode] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{
     message: string;
     showSetupHint: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   if (!authModalOpen) return null;
 
@@ -288,6 +309,24 @@ export function AuthModal() {
     setSubmitting(true);
     try {
       await sendPhoneOtp(phoneNumber, RECAPTCHA_CONTAINER_ID);
+      setResendCooldown(60);
+      setInfoNotice(`OTP sent to ${phoneNumber.trim()}. Enter the 6-digit SMS code.`);
+    } catch (err) {
+      setErrorState(formatAuthError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    if (resendCooldown > 0 || submitting) return;
+    resetFeedback();
+    setOtpCode('');
+    setSubmitting(true);
+    try {
+      await sendPhoneOtp(phoneNumber, RECAPTCHA_CONTAINER_ID);
+      setResendCooldown(60);
+      setInfoNotice(`A new OTP has been sent to ${phoneNumber.trim()}.`);
     } catch (err) {
       setErrorState(formatAuthError(err));
     } finally {
@@ -302,6 +341,7 @@ export function AuthModal() {
     try {
       await verifyPhoneOtp(otpCode);
       setOtpCode('');
+      setResendCooldown(0);
     } catch (err) {
       setErrorState(formatAuthError(err));
     } finally {
@@ -813,6 +853,7 @@ export function AuthModal() {
                       <input
                         id="phone-auth-input"
                         type="tel"
+                        autoComplete="tel"
                         required
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
@@ -846,6 +887,7 @@ export function AuthModal() {
                       id="otp-code-input"
                       type="text"
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       maxLength={6}
                       required
                       value={otpCode}
@@ -853,9 +895,19 @@ export function AuthModal() {
                       placeholder="123456"
                       className={`${inputCls} text-center font-mono text-lg tracking-[0.35em] tabular-nums`}
                     />
-                    <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                      Code sent to <span className="font-mono">{phoneNumber}</span>
-                    </p>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                      <span>
+                        Code sent to <span className="font-mono">{phoneNumber}</span>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={resendCooldown > 0 || submitting}
+                        onClick={() => void handleResendOtp()}
+                        className="cursor-pointer font-semibold text-emerald-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline dark:text-[#34D399]"
+                      >
+                        {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend OTP'}
+                      </button>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -863,6 +915,7 @@ export function AuthModal() {
                       onClick={() => {
                         resetPhoneFlow();
                         setOtpCode('');
+                        setResendCooldown(0);
                         resetFeedback();
                       }}
                       className="glass-sub h-11 cursor-pointer rounded-xl px-4 text-xs font-semibold text-slate-700 dark:text-slate-200"
