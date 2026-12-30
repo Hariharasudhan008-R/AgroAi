@@ -400,6 +400,8 @@ function PlaceSearchInput({ placeholder, onPlaceSelected }: PlaceSearchProps) {
     });
     el.setAttribute('placeholder', placeholder);
     el.style.width = '100%';
+    el.style.position = 'relative';
+    el.style.zIndex = '50';
     el.style.colorScheme = 'light dark';
 
     const handleSelect = async (event: Event) => {
@@ -503,10 +505,10 @@ function PlaceSearchInput({ placeholder, onPlaceSelected }: PlaceSearchProps) {
       </form>
 
       {/* Google Places Live Autocomplete (unclipped dropdown) */}
-      <div className="relative z-20">
+      <div className="relative z-50">
         <div
           ref={hostRef}
-          className="gmp-autocomplete-host min-h-[38px] w-full rounded-xl border border-[#10241B]/12 bg-white/85 text-xs text-[#10241B] dark:border-white/15 dark:bg-white/10 dark:text-white"
+          className="gmp-autocomplete-host relative z-50 min-h-[38px] w-full rounded-xl border border-[#10241B]/12 bg-white/95 text-xs text-[#10241B] shadow-sm dark:border-white/15 dark:bg-[#0d1f17]/95 dark:text-white"
         />
       </div>
 
@@ -1027,8 +1029,8 @@ export function LiveWeatherView({ onAskAi }: LiveWeatherViewProps) {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             {/* Left: Search, Presets & Google Map */}
             <div className="space-y-4 xl:col-span-7">
-              <div className="glass-panel space-y-3 rounded-2xl p-4">
-                <div className="flex flex-col gap-2.5 sm:flex-row">
+              <div className="glass-panel relative z-30 space-y-3 overflow-visible rounded-2xl p-4">
+                <div className="relative z-30 flex flex-col gap-2.5 sm:flex-row">
                   <PlaceSearchInput
                     placeholder={labels.searchHint}
                     onPlaceSelected={handleSelectCity}
@@ -1045,7 +1047,7 @@ export function LiveWeatherView({ onAskAi }: LiveWeatherViewProps) {
                 </div>
 
                 {/* Quick India Farm City Presets */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="relative z-0 flex flex-wrap gap-1.5">
                   {INDIA_AGRI_CITIES.map((city) => {
                     const active =
                       Math.abs(selectedLoc.lat - city.lat) < 0.01 &&
@@ -1069,7 +1071,7 @@ export function LiveWeatherView({ onAskAi }: LiveWeatherViewProps) {
               </div>
 
               {/* Explicit-height Google Map Container (prevents 0x0 collapse) */}
-              <div className="glass-panel overflow-hidden rounded-2xl p-2">
+              <div className="glass-panel relative z-0 overflow-hidden rounded-2xl p-2">
                 {/* Map Interaction Toolbar: Pan (Hand) vs Mark Place (Pin) */}
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
                   <div className="glass-sub inline-flex items-center gap-1 rounded-xl p-1">
