@@ -410,7 +410,7 @@ function buildLocalAskAiReply(
   return `AgriProfit AI includes My Farms, Live Weather AI, Market Prices, Profit Simulator, Crop Calculator, Compare & 3-Year Forecast, Smart Irrigation, Live Agri News, Govt Agri Updates (2020–2026), 10 AI Voice Models, Reports & PDF Export, How To Use Dashboard (30 sample images + 3 multi-language dubbed videos), and Support & Alerts. Active options include: ${sampleCrops}. Current simulator inputs: ${plannerSummary || 'Default values'}.`;
 }
 
-async function startServer() {
+export function createApiApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -1732,6 +1732,12 @@ async function startServer() {
     }
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -1756,4 +1762,6 @@ async function startServer() {
   });
 }
 
-void startServer();
+if (!process.env.VERCEL) {
+  void startServer();
+}
