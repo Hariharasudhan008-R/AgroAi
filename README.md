@@ -7,7 +7,8 @@
 
 **Smart farming profit simulator, Firebase cloud database, Google Maps & weather insights, QR code & PDF exports, editable Admin Panel, worldwide agricultural data sources, and built-in Gemini Ask AI assistant.**
 
-- **Live Web App:** [https://agroaiforagri.netlify.app/](https://agroaiforagri.netlify.app/)
+- **Live Web App:** 
+https://agroai-nu-eight.vercel.app/
 - **GitHub Repository:** [https://github.com/Hariharasudhan008-R/AgroAi](https://github.com/Hariharasudhan008-R/AgroAi)
 - **Latest Release:** [v1.1.0](https://github.com/Hariharasudhan008-R/AgroAi/releases/tag/v1.1.0)
 
