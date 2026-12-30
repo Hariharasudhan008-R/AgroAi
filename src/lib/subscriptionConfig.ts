@@ -38,7 +38,13 @@ export type PremiumFeatureKey =
   | 'live_feed_upload'
   | 'historical_exports'
   | 'smart_irrigation'
-  | 'va_packaging_export';
+  | 'va_packaging_export'
+  | 'voice_models'
+  | 'ui_styles'
+  | 'ui_animations'
+  | 'profit_simulator'
+  | 'crop_calculator'
+  | 'compare_forecast';
 
 export interface PremiumFeatureMeta {
   key: PremiumFeatureKey;
@@ -124,6 +130,48 @@ export const PREMIUM_FEATURE_MAP: Record<PremiumFeatureKey, PremiumFeatureMeta> 
     requiredTier: 'pro_plus',
     summary: 'Unlock FSSAI barrier packing specs, shelf-life checklists, by-product monetization, and export readiness.',
   },
+  voice_models: {
+    key: 'voice_models',
+    title: 'AI Voice Models (5 Male + 5 Female)',
+    workspace: 'both',
+    requiredTier: 'premium',
+    summary: 'Select and preview 10 distinct AI narrator voice models saved separately per dashboard for readout and dubbing.',
+  },
+  ui_styles: {
+    key: 'ui_styles',
+    title: 'Custom Dashboard Styles & Visual Themes',
+    workspace: 'both',
+    requiredTier: 'premium',
+    summary: 'Unlock custom UI style presets and tailored appearance settings saved separately for each workspace.',
+  },
+  ui_animations: {
+    key: 'ui_animations',
+    title: 'Custom Animations & Motion Effects',
+    workspace: 'both',
+    requiredTier: 'premium',
+    summary: 'Unlock ambient canvas animations and motion effect presets saved separately per dashboard.',
+  },
+  crop_calculator: {
+    key: 'crop_calculator',
+    title: 'Crop & Batch Profit Calculator',
+    workspace: 'both',
+    requiredTier: 'premium',
+    summary: 'Calculate expected yield, input costs, revenue, net profit, and ROI for crops and value-added batches.',
+  },
+  profit_simulator: {
+    key: 'profit_simulator',
+    title: 'Profit Simulator (Crops & Agri-Ventures)',
+    workspace: 'both',
+    requiredTier: 'pro',
+    summary: 'Simulate and rank crops or value-added products by state, soil, water, acreage, season, and budget.',
+  },
+  compare_forecast: {
+    key: 'compare_forecast',
+    title: 'Compare & 3-Year Forecast',
+    workspace: 'both',
+    requiredTier: 'pro',
+    summary: 'Compare up to 3 crops or products side by side with suitability scores, subsidies, and 3-year profit forecasts.',
+  },
 };
 
 /**
@@ -170,13 +218,20 @@ export const FARMS_SUBSCRIPTION_PLANS: SubscriptionTierPlan[] = [
     features: [
       'Ask AI Context-Aware Advisor (23 Languages + Voice)',
       '23-Language AI Video Dubbing & Voice Read-Aloud',
+      'AI Voice Models (5 Male + 5 Female)',
+      'Custom Dashboard Styles & Animations',
+      'Crop Calculator (Yield, Cost & ROI)',
       'Video, Audio & Image Downloads to Device Storage',
       'Profit Reports & Bank-Ready CSV/PDF Export',
-      'Original-language videos, gallery, styles & animations stay FREE',
+      'Original-language videos & gallery stay FREE',
     ],
     lockedKeys: [
       'ask_ai_assistant',
       'ai_voice_dubbing',
+      'voice_models',
+      'ui_styles',
+      'ui_animations',
+      'crop_calculator',
       'dubbed_video_download',
       'advanced_reports',
     ],
@@ -220,11 +275,19 @@ export const FARMS_SUBSCRIPTION_PLANS: SubscriptionTierPlan[] = [
     ],
     features: [
       'Everything in Farms Premium',
+      'Profit Simulator (Rank All 79 Crops & Ventures)',
+      'Compare & 3-Year Forecast (Side-by-Side + Subsidies)',
       'What-If Scenario Lab (Yield, Price & Subsidy Risk)',
       'Live Feed Publishing & Custom Tab Attributes',
       '15-Year Historical Archive & Market Data Export',
     ],
-    lockedKeys: ['scenario_lab', 'live_feed_upload', 'historical_exports'],
+    lockedKeys: [
+      'profit_simulator',
+      'compare_forecast',
+      'scenario_lab',
+      'live_feed_upload',
+      'historical_exports',
+    ],
   },
   {
     id: 'pro_plus',
@@ -316,13 +379,20 @@ export const VA_SUBSCRIPTION_PLANS: SubscriptionTierPlan[] = [
     features: [
       'Ask AI Context-Aware Advisor (23 Languages + Voice)',
       '23-Language AI Video Dubbing & Voice Read-Aloud',
+      'AI Voice Models (5 Male + 5 Female)',
+      'Custom Dashboard Styles & Animations',
+      'Batch Calculator (Yield, Cost & ROI)',
       'Making Video, Audio & Image Downloads to Storage',
       'Batch Profit Reports & CSV/PDF Export',
-      'Original-language videos, gallery, styles & animations stay FREE',
+      'Original-language videos & gallery stay FREE',
     ],
     lockedKeys: [
       'ask_ai_assistant',
       'ai_voice_dubbing',
+      'voice_models',
+      'ui_styles',
+      'ui_animations',
+      'crop_calculator',
       'dubbed_video_download',
       'advanced_reports',
     ],
@@ -366,11 +436,19 @@ export const VA_SUBSCRIPTION_PLANS: SubscriptionTierPlan[] = [
     ],
     features: [
       'Everything in Value Added Premium',
+      'Profit Simulator (Value-Added Products & Batches)',
+      'Compare & 3-Year Forecast (Side-by-Side + Subsidies)',
       'PMFME Scenario Lab & 35% Subsidy Modeler',
       'Live Feed Publishing & Custom Tab Attributes',
       '15-Year Food-Tech Archive & Data Exports',
     ],
-    lockedKeys: ['scenario_lab', 'live_feed_upload', 'historical_exports'],
+    lockedKeys: [
+      'profit_simulator',
+      'compare_forecast',
+      'scenario_lab',
+      'live_feed_upload',
+      'historical_exports',
+    ],
   },
   {
     id: 'pro_plus',

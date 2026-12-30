@@ -748,9 +748,18 @@ export default function App() {
   ];
 
   const lockedSectionMap: Partial<Record<AppSection, PremiumFeatureKey>> = {
+    planner: 'profit_simulator',
+    calculator: 'crop_calculator',
+    compare: 'compare_forecast',
     reports: 'advanced_reports',
     lab: 'scenario_lab',
     irrigation: 'smart_irrigation',
+    voices: 'voice_models',
+    styles: 'ui_styles',
+    animations: 'ui_animations',
+    va_planner: 'profit_simulator',
+    va_calculator: 'crop_calculator',
+    va_compare: 'compare_forecast',
     va_reports: 'advanced_reports',
     va_lab: 'scenario_lab',
     va_packaging: 'va_packaging_export',
@@ -1114,15 +1123,18 @@ export default function App() {
           >
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
-              Google Maps Platform quota or authorization limit reached for the current key.{' '}
-              <a
-                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold underline hover:opacity-80"
-              >
-                Learn how to resolve this
-              </a>
+              <span>
+                Google Maps Platform quota reached. If you are the app owner, visit{' '}
+                <a
+                  href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline hover:opacity-80"
+                >
+                  maps developer site
+                </a>{' '}
+                for instructions to update your account.
+              </span>
             </span>
             <button
               type="button"
@@ -1424,33 +1436,54 @@ export default function App() {
           )}
 
           {activeSection === 'planner' && (
-            <PlannerView
-              inputs={plannerInputs}
-              catalog={catalog}
-              onChangeInputs={setPlannerInputs}
-              onSavePlan={handleSavePlan}
-              vaultLocked={vaultLocked}
-              onRequestVaultAction={handleVaultAction}
-              savingCropId={savingCropId}
-              onOpenLab={() => goToSection('lab')}
+            <PremiumFeatureGate
+              featureKey="profit_simulator"
+              workspace="farms"
+              onViewPlans={() => goToSection('plans')}
               onAskAi={askAiWithPrompt}
-            />
+            >
+              <PlannerView
+                inputs={plannerInputs}
+                catalog={catalog}
+                onChangeInputs={setPlannerInputs}
+                onSavePlan={handleSavePlan}
+                vaultLocked={vaultLocked}
+                onRequestVaultAction={handleVaultAction}
+                savingCropId={savingCropId}
+                onOpenLab={() => goToSection('lab')}
+                onAskAi={askAiWithPrompt}
+              />
+            </PremiumFeatureGate>
           )}
 
           {activeSection === 'calculator' && (
-            <CropCalculatorView onAskAi={askAiWithPrompt} masked={vaultLocked} />
+            <PremiumFeatureGate
+              featureKey="crop_calculator"
+              workspace="farms"
+              onViewPlans={() => goToSection('plans')}
+              onAskAi={askAiWithPrompt}
+            >
+              <CropCalculatorView onAskAi={askAiWithPrompt} masked={vaultLocked} />
+            </PremiumFeatureGate>
           )}
 
           {activeSection === 'compare' && (
-            <CompareForecastView
-              catalog={catalog}
-              subsidies={subsidies}
-              usingSampleSubsidies={usingSampleSubsidies}
-              plannerInputs={plannerInputs}
-              masked={vaultLocked}
-              onOpenPlanner={() => goToSection('planner')}
+            <PremiumFeatureGate
+              featureKey="compare_forecast"
+              workspace="farms"
+              onViewPlans={() => goToSection('plans')}
               onAskAi={askAiWithPrompt}
-            />
+            >
+              <CompareForecastView
+                catalog={catalog}
+                subsidies={subsidies}
+                usingSampleSubsidies={usingSampleSubsidies}
+                plannerInputs={plannerInputs}
+                masked={vaultLocked}
+                onOpenPlanner={() => goToSection('planner')}
+                onAskAi={askAiWithPrompt}
+              />
+            </PremiumFeatureGate>
           )}
 
           {activeSection === 'irrigation' && (
@@ -1568,7 +1601,16 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'voices' && <VoiceModelPicker workspace={workspace} />}
+          {activeSection === 'voices' && (
+            <PremiumFeatureGate
+              featureKey="voice_models"
+              workspace={workspace}
+              onViewPlans={() => goToSection(isValueAddedWorkspace ? 'va_plans' : 'plans')}
+              onAskAi={askAiWithPrompt}
+            >
+              <VoiceModelPicker workspace={workspace} />
+            </PremiumFeatureGate>
+          )}
 
           {activeSection === 'guide' && (
             <HowToUseView workspace="farms" onNavigate={goToSection} />
@@ -1693,9 +1735,27 @@ export default function App() {
             />
           )}
 
-          {activeSection === 'styles' && <StylesView onToast={showToast} workspace={workspace} />}
+          {activeSection === 'styles' && (
+            <PremiumFeatureGate
+              featureKey="ui_styles"
+              workspace={workspace}
+              onViewPlans={() => goToSection(isValueAddedWorkspace ? 'va_plans' : 'plans')}
+              onAskAi={askAiWithPrompt}
+            >
+              <StylesView onToast={showToast} workspace={workspace} />
+            </PremiumFeatureGate>
+          )}
 
-          {activeSection === 'animations' && <AnimationsView onToast={showToast} workspace={workspace} />}
+          {activeSection === 'animations' && (
+            <PremiumFeatureGate
+              featureKey="ui_animations"
+              workspace={workspace}
+              onViewPlans={() => goToSection(isValueAddedWorkspace ? 'va_plans' : 'plans')}
+              onAskAi={askAiWithPrompt}
+            >
+              <AnimationsView onToast={showToast} workspace={workspace} />
+            </PremiumFeatureGate>
+          )}
 
           {activeSection === 'account' && (
             <AccountView

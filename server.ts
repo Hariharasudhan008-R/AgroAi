@@ -1427,7 +1427,10 @@ async function startServer() {
             `https://maps.googleapis.com/maps/api/geocode/json` +
             `?address=${encodeURIComponent(q)}` +
             `&components=country:IN&key=${encodeURIComponent(mapsKey)}`;
-          const gRes = await fetch(gUrl, { signal: AbortSignal.timeout(6000) });
+          const gRes = await fetch(gUrl, {
+            headers: { 'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio' },
+            signal: AbortSignal.timeout(6000),
+          });
           const gData = (await gRes.json().catch(() => ({}))) as {
             status?: string;
             results?: Array<{
@@ -1524,7 +1527,10 @@ async function startServer() {
             `https://maps.googleapis.com/maps/api/geocode/json` +
             `?latlng=${encodeURIComponent(String(lat))},${encodeURIComponent(String(lng))}` +
             `&key=${encodeURIComponent(mapsKey)}`;
-          const gRes = await fetch(gUrl, { signal: AbortSignal.timeout(6000) });
+          const gRes = await fetch(gUrl, {
+            headers: { 'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio' },
+            signal: AbortSignal.timeout(6000),
+          });
           const gData = (await gRes.json().catch(() => ({}))) as {
             status?: string;
             results?: Array<{
